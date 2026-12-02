@@ -7,7 +7,7 @@
 import { estimateEngine, formulasEngine, chooseBatch, batchFrontier } from "/plan/hgw/batch.js";
 import { weakenPerThread, growFortify } from "/plan/hgw/formulas.js";
 import { EXP_GB } from "/plan/hgw/exp.js";
-import { zeroIfFalsy } from "/core/helpers.js";
+import { zeroIfFalsy, valueOrIfFalsy } from "/core/helpers.js";
 
 export const WORKER_FILE_BY_USE = {
   hk: "worker/hack.js",
@@ -43,41 +43,9 @@ const LAUNCH_SETTLE_MS = 2000; // past one weaken time: the pipeline is full, th
 const EMPTY_TABLE = {};
 const EMPTY_LIST = [];
 
-/** The value, or 1 when it is falsy. */
-function oneIfFalsy(value) {
-  if (value) {
-    return value;
-  }
-  return 1;
-}
-
-/** The value, or "" when it is falsy. */
-function emptyTextIfFalsy(value) {
-  if (value) {
-    return value;
-  }
-  return "";
-}
-
-/** The list, or an empty list when it is missing. */
-function emptyListIfFalsy(list) {
-  if (list) {
-    return list;
-  }
-  return EMPTY_LIST;
-}
-
-/** The table, or an empty table when it is missing. */
-function emptyTableIfFalsy(table) {
-  if (table) {
-    return table;
-  }
-  return EMPTY_TABLE;
-}
-
 /** The file name without a leading slash. */
 function bareName(fileName) {
-  return String(emptyTextIfFalsy(fileName)).replace(/^\//, "");
+  return String(valueOrIfFalsy(fileName, "")).replace(/^\//, "");
 }
 
 /** The GB a lend asks for, or 0 when there is no such lend. */
@@ -94,7 +62,7 @@ function lendGb(lend) {
  */
 export function splitPool(wholeGb, lend) {
   const whole = Math.max(0, zeroIfFalsy(Number(wholeGb)));
-  const lends = emptyTableIfFalsy(lend);
+  const lends = valueOrIfFalsy(lend, EMPTY_TABLE);
   let left = whole;
   let cut = false;
   function takeGb(gb) {
@@ -133,7 +101,7 @@ export function ourGbByHost(ctx) {
   }
   for (const target of ctx.targets.values()) {
     for (const entry of target.inflight) {
-      for (const piece of emptyListIfFalsy(entry.pieces)) {
+      for (const piece of valueOrIfFalsy(entry.pieces, EMPTY_LIST)) {
         addGb(piece[1], piece[2]);
       }
     }
@@ -141,7 +109,7 @@ export function ourGbByHost(ctx) {
   for (const worker of ctx.spare.pids) {
     addGb(worker.host, worker.ramGigabytes);
   }
-  for (const piece of emptyListIfFalsy(ctx.linger)) {
+  for (const piece of valueOrIfFalsy(ctx.linger, EMPTY_LIST)) {
     addGb(piece[1], piece[2]);
   }
   let expWavePieces = EMPTY_LIST;
@@ -149,7 +117,7 @@ export function ourGbByHost(ctx) {
     expWavePieces = ctx.spare.wave.pieces;
   }
   const pushWavePieces = pushWavesOut(ctx.spare).flatMap(wavePiecesOf);
-  const tailPieces = emptyListIfFalsy(ctx.spare.tail);
+  const tailPieces = valueOrIfFalsy(ctx.spare.tail, EMPTY_LIST);
   for (const piece of expWavePieces) {
     addGb(piece[1], piece[2]);
   }
@@ -164,7 +132,7 @@ export function ourGbByHost(ctx) {
 
 /** The push waves out: one slot a push host, ctx.spare["pw:<host>"] (lobe/hgw/spare.js pushWave). */
 export function pushWavesOut(spare) {
-  const slots = emptyTableIfFalsy(spare);
+  const slots = valueOrIfFalsy(spare, EMPTY_TABLE);
   const waves = [];
   for (const key of Object.keys(slots)) {
     if (key.startsWith("pw:") && slots[key]) {
@@ -199,8 +167,8 @@ function fewerCoresFirst(first, second) {
 export function buildPool(grants, cores, hostRam, ours, lend) {
   const hosts = [];
   const seen = new Set();
-  const coreTable = emptyTableIfFalsy(cores);
-  for (const grant of emptyListIfFalsy(grants)) {
+  const coreTable = valueOrIfFalsy(cores, EMPTY_TABLE);
+  for (const grant of valueOrIfFalsy(grants, EMPTY_LIST)) {
     const name = String(grant.host);
     if (seen.has(name)) {
       continue;
@@ -213,7 +181,7 @@ export function buildPool(grants, cores, hostRam, ours, lend) {
     const cap = Math.max(0, Math.min(zeroIfFalsy(Number(grant.ramGigabytes)), ram.max));
     const mine = zeroIfFalsy(ours.get(name));
     const free = Math.max(0, Math.min(cap - mine, ram.max - ram.used));
-    const hostCores = Math.max(1, oneIfFalsy(Number(coreTable[name])));
+    const hostCores = Math.max(1, valueOrIfFalsy(Number(coreTable[name]), 1));
     hosts.push({
       name,
       cap,
@@ -308,7 +276,7 @@ export function weakenAtMin(weakenNow, security, minSecurity, required) {
 
 /** The order's node mults in the planners' shape (missing = 1). */
 export function nodeMultipliers(nodeMults) {
-  const mults = emptyTableIfFalsy(nodeMults);
+  const mults = valueOrIfFalsy(nodeMults, EMPTY_TABLE);
   function multOrOne(key) {
     if (Number.isFinite(mults[key])) {
       return mults[key];
@@ -345,7 +313,7 @@ export function makeEngine(formulas, ctx, model, now) {
 
 /** 1% level steps: a plan made a level ago is still good, the drift margin covers it. */
 export function levelBucket(level) {
-  return Math.floor(Math.log(Math.max(1, oneIfFalsy(Number(level)))) / Math.log(1.01));
+  return Math.floor(Math.log(Math.max(1, valueOrIfFalsy(Number(level), 1))) / Math.log(1.01));
 }
 
 /** One stock worth rounded to quarter steps of log2. */
@@ -543,7 +511,7 @@ export function pruneInflight(target, now, alive, linger) {
   for (const entry of target.inflight) {
     if (now > entry.end + LANDING_GRACE_MS) {
       if (linger) {
-        for (const piece of emptyListIfFalsy(entry.pieces)) {
+        for (const piece of valueOrIfFalsy(entry.pieces, EMPTY_LIST)) {
           if (!alive || alive.has(piece[0])) {
             linger.push(piece);
           }
@@ -646,10 +614,10 @@ export function adoptRunning(ctx, rows, gap, now, weakenRate = 1, cores = {}) {
   let spare = 0;
   for (const row of rows) {
     const file = bareName(row.filename);
-    const threads = oneIfFalsy(Number(row.threads));
+    const threads = valueOrIfFalsy(Number(row.threads), 1);
     if (USE_OF[file]) {
       // a 5th arg: the hack loop's hold or reseed
-      const hasFifthArg = emptyListIfFalsy(row.args).length > 4;
+      const hasFifthArg = valueOrIfFalsy(row.args, EMPTY_LIST).length > 4;
       let use = USE_OF[file];
       if (hasFifthArg && USE_OF[file] === "xp") {
         use = "xw";
@@ -659,11 +627,11 @@ export function adoptRunning(ctx, rows, gap, now, weakenRate = 1, cores = {}) {
       }
       let cell = "";
       if (use === "ch") {
-        cell = String(emptyTextIfFalsy(row.args[2]));
+        cell = String(valueOrIfFalsy(row.args[2], ""));
       }
       let preyName = "";
       if (use[0] === "x") {
-        preyName = String(emptyListIfFalsy(row.args)[0]);
+        preyName = String(valueOrIfFalsy(row.args, EMPTY_LIST)[0]);
       }
       ctx.spare.pids.push({
         pid: row.pid,
@@ -708,7 +676,7 @@ export function adoptRunning(ctx, rows, gap, now, weakenRate = 1, cores = {}) {
     maxId = Math.max(maxId, id);
   }
   ctx.nextId = Math.max(ctx.nextId, maxId + 1);
-  const coreTable = emptyTableIfFalsy(cores);
+  const coreTable = valueOrIfFalsy(cores, EMPTY_TABLE);
   let adopted = 0;
   for (const group of groups.values()) {
     let target = ctx.targets.get(group.target);

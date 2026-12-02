@@ -6,16 +6,9 @@
 import { FILLER, LARGE_PRIMES, MODEL, SMALL_PRIMES, moduliFor } from "/plan/dnet/solve-data.js";
 import { fitLoosePasswords } from "/plan/dnet/solve-read.js";
 import { addGuess } from "/plan/dnet/solve-hint.js";
+import { textOrEmptyIfFalsy } from "/plan/dnet/book.js";
 
 const HANDLERS = {};
-
-/** The value as text, or "" when the value is empty. */
-function textOrEmptyIfFalsy(value) {
-  if (value) {
-    return String(value);
-  }
-  return "";
-}
 
 /**
  * The triple modulo server.

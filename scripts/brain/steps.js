@@ -34,15 +34,6 @@ export const NODE_ORDER = [
 
 // ---- the world readers every brain file shares: missing reads as 0, 1 or [] -------------------------------
 
-/** object[key], an empty object read in place of a falsy object. */
-function fieldOfOrEmpty(object, key) {
-  if (!object) {
-    const empty = {};
-    return empty[key];
-  }
-  return object[key];
-}
-
 export function cashOf(world) {
   if (world && world.player && isFiniteNumber(world.player.money)) {
     return world.player.money;

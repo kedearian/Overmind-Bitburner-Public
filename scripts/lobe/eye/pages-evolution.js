@@ -6,6 +6,7 @@
 import { formatMoney } from "/core/fmt.js";
 import { shortDuration, killInstallNote, whyText, DASH, isNumber, makeLine, withTip, labelValueLine, tableRowLine, barLine } from "/lobe/eye/rows.js";
 import { viewBlock, progressBlock, formatFigure, makeCard, installVerdictText } from "/lobe/eye/pages-kit.js";
+import { valueOrIfFalsy, valueOrIfMissing } from "/core/helpers.js";
 
 /** A block of the view, or an empty object when it is missing. */
 function blockOf(view, key) {
@@ -14,22 +15,6 @@ function blockOf(view, key) {
     return block;
   }
   return {};
-}
-
-/** The value, or a dash when it is empty (0, "", null and the like). */
-function orDash(value) {
-  if (value) {
-    return value;
-  }
-  return DASH;
-}
-
-/** The value, or the fallback when it is null or undefined. */
-function ifMissing(value, fallback) {
-  if (value === null || value === undefined) {
-    return fallback;
-  }
-  return value;
 }
 
 // ---- EVOLUTION -------------------------------------------------------------------------
@@ -103,8 +88,8 @@ function boughtRow(now, entry, nameShown) {
   }
   const row = tableRowLine(
     [`${ago} ago`.padEnd(12), "disabled"],
-    [ifMissing(nameShown, aug), "primary"],
-    [` ${orDash(faction)}`, "primarylight"],
+    [valueOrIfMissing(nameShown, aug), "primary"],
+    [` ${valueOrIfFalsy(faction, DASH)}`, "primarylight"],
     [`  ${priceText}`, "money"],
   );
   return withTip(row, `${aug} bought from ${seller}`);
@@ -113,8 +98,8 @@ function boughtRow(now, entry, nameShown) {
 export function augmentationsCard(world, view, now) {
   const progress = progressBlock(view);
   const augsView = blockOf(view, "augs");
-  const queued = ifMissing(progress.queued, DASH);
-  const installed = ifMissing(progress.installed, DASH);
+  const queued = valueOrIfMissing(progress.queued, DASH);
+  const installed = valueOrIfMissing(progress.installed, DASH);
   const lines = [labelValueLine("queued", `${queued} waiting · ${installed} installed`, "primary")];
   // the running graft (brain/view.js graftNow); a done one is installed, its row under BOUGHT
   const graft = augsView.graft;
@@ -169,7 +154,7 @@ export function augmentationsCard(world, view, now) {
     { key: "bought", label: "BOUGHT", lines: boughtLines },
     { key: "install", label: "INSTALL", lines: install.lines },
   ];
-  const summary = `${ifMissing(progress.queued, 0)} queued · install ${install.sum}`;
+  const summary = `${valueOrIfMissing(progress.queued, 0)} queued · install ${install.sum}`;
   return makeCard(
     "augs",
     "evolution",
@@ -224,9 +209,9 @@ function installLines(view, now) {
     verdictColor = "success";
   }
   const lines = [];
-  lines.push(labelValueLine("verdict", orDash(install.act), verdictColor));
-  lines.push(withTip(labelValueLine("why", installVerdictText(install), "disabled"), orDash(whyText(install.why))));
-  lines.push(labelValueLine("trigger", orDash(install.trigger), "disabled"));
+  lines.push(labelValueLine("verdict", valueOrIfFalsy(install.act, DASH), verdictColor));
+  lines.push(withTip(labelValueLine("why", installVerdictText(install), "disabled"), valueOrIfFalsy(whyText(install.why), DASH)));
+  lines.push(labelValueLine("trigger", valueOrIfFalsy(install.trigger, DASH), "disabled"));
   lines.push(labelValueLine("batch", batchText(install), "primarylight"));
   if (install.batch && Array.isArray(install.batch.augs)) {
     lines.push(...install.batch.augs.map((augName) => makeLine([`    ${augName}`, "primary"])));
@@ -257,7 +242,7 @@ function installLines(view, now) {
   if (running) {
     sum = `${sequence.kind} ${sequence.stage}`;
   } else {
-    sum = `${orDash(install.act)}`;
+    sum = `${valueOrIfFalsy(install.act, DASH)}`;
   }
   return { lines, status, sum };
 }
@@ -380,7 +365,7 @@ export function gateLines(world, view) {
   const lines = [
     labelValueLine("gate", gateText, gateColor),
     labelValueLine("mode", modeText, "disabled"),
-    labelValueLine("route", `${orDash(route.route)} → win by ${orDash(route.door)}`, "hack"),
+    labelValueLine("route", `${valueOrIfFalsy(route.route, DASH)} → win by ${valueOrIfFalsy(route.door, DASH)}`, "hack"),
     labelValueLine("next node", nextText, nextColor),
     labelValueLine("force", forceText, forceColor),
   ];

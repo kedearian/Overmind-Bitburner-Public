@@ -11,6 +11,7 @@ import { PAGE_CARD_BUILDERS, GROUPS, DOT_COLORS, makeLine, nextStep } from "/lob
 import { SYSTEM_CARD_BUILDERS } from "/lobe/eye/systems.js";
 import { brainCard } from "/lobe/eye/brain.js";
 import { featBanner, swarmTagline } from "/lobe/eye/theme.js";
+import { valueOrIfMissing } from "/core/helpers.js";
 
 /** The world's view block, or an empty object. */
 function viewOf(world) {
@@ -18,14 +19,6 @@ function viewOf(world) {
     return world.view;
   }
   return {};
-}
-
-/** The value, or a dash when it is null or undefined. */
-function orDash(value) {
-  if (value === null || value === undefined) {
-    return DASH;
-  }
-  return value;
 }
 
 /** Header chips row 1 (money · income · hack · home); row 2 is the HUD. */
@@ -67,7 +60,7 @@ export function headerChips(world) {
   };
   const hackChip = {
     label: "hack",
-    value: orDash(moneyBlock.hackLevel),
+    value: valueOrIfMissing(moneyBlock.hackLevel, DASH),
     color: "hack",
     title: "hacking level",
   };
@@ -83,7 +76,7 @@ export function headerChips(world) {
   };
   const coresChip = {
     label: "cores",
-    value: orDash(moneyBlock.homeCores),
+    value: valueOrIfMissing(moneyBlock.homeCores, DASH),
     color: "primary",
     title: "home cores: grow and weaken threads on home are 1 + (cores-1)/16 stronger",
   };

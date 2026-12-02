@@ -501,7 +501,7 @@ export async function main(ns) {
     }
     await kit.tick(waitMs);
     const order = kit.order;
-    if (kit.stopping || (order && order.mode === "stop")) {
+    if (kit.stopAsked()) {
       let stopWhy = kit.stopWhy;
       if (!stopWhy) {
         stopWhy = "stop";
@@ -511,11 +511,7 @@ export async function main(ns) {
       return;
     }
     if (order) {
-      let orderCfg = order.configuration;
-      if (!orderCfg) {
-        orderCfg = {};
-      }
-      cfg = { ...DEFAULTS, ...orderCfg };
+      cfg = kit.config(DEFAULTS);
     }
     for (const job of kit.jobs) {
       try {

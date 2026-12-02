@@ -6,6 +6,7 @@
 
 import { MODEL, attackEstimate, crackTimeMs, shouldSkipHeld, needsFeedback } from "/plan/dnet/solve.js";
 import { isPadRow } from "/plan/dnet/data.js";
+import { nonZeroNumberOr } from "/plan/dnet/book.js";
 
 /**
  * lobe/dnet-cfg.js defaults the agents fall back on with no view. The live numbers are the view's configuration
@@ -35,15 +36,6 @@ export const AGENT_DEFAULTS = {
   promoteRamShare: 0.5,
 };
 export const LAUNCH_COUNT_MS = 30000; // a promote launch counts locally until the view carries its row
-
-/** The value as a number, or the fallback when that number is 0 or NaN. */
-function nonZeroNumberOr(value, fallback) {
-  const converted = Number(value);
-  if (converted) {
-    return converted;
-  }
-  return fallback;
-}
 
 /** A password this life cracked first, then the view's (unless we saw that one fail). */
 export function knownPassword(scout, view, host) {

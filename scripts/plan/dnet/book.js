@@ -70,7 +70,7 @@ function asArray(value) {
 }
 
 /** The value as a number, or the fallback when that number is 0 or NaN. */
-function nonZeroNumberOr(value, fallback) {
+export function nonZeroNumberOr(value, fallback) {
   const converted = Number(value);
   if (converted) {
     return converted;
@@ -79,11 +79,27 @@ function nonZeroNumberOr(value, fallback) {
 }
 
 /** The value as text, or "" when the value is empty. */
-function textOrEmptyIfFalsy(value) {
+export function textOrEmptyIfFalsy(value) {
   if (value) {
     return String(value);
   }
   return "";
+}
+
+/** The value, or the fallback when the value is falsy. */
+export function valueOrIfFalsy(value, fallback) {
+  if (value) {
+    return value;
+  }
+  return fallback;
+}
+
+/** The view's stamp, or the empty view itself. */
+export function viewStamp(view) {
+  if (view) {
+    return view.stamp;
+  }
+  return view;
 }
 
 // a write moves its key to the end, so trimming drops the least recently written
@@ -220,6 +236,20 @@ export function findBody(kind, host, by, data = null, at = Date.now()) {
     data,
     at,
   };
+}
+
+/** An agent row's find body: a copy of the row, with gone set when the row is leaving (the lobe drops it at once). */
+export function agentRowFind(host, key, row, gone) {
+  const rowData = { ...row };
+  if (gone) {
+    rowData.gone = true;
+  }
+  return findBody(
+    "agent",
+    host,
+    key,
+    rowData,
+  );
 }
 
 /** Save each string password of a {host: password} map, and drop its held mark. */
@@ -465,7 +495,7 @@ export function staleBookHosts(book, exists) {
 
 /**
  * The agents' view, published on DNET_MAZE: {formatVersion, at, stamp, charisma, configuration, passwordByHost, held, loose,
- * chars, claims, links, agents{key: {role, host, threads, stockSymbol, gen}}, promote, openMazeCaches,
+ * chars, claims, links, agents{key: {role, host, threads, stockSymbol, gen}}, promote,
  * dig, maze}. `lobe` carries the lobe's fields.
  */
 export function agentView(book, lobe = {}) {
@@ -513,7 +543,6 @@ export function agentView(book, lobe = {}) {
     links: { ...book.links },
     agents,
     promote,
-    openMazeCaches: lobe.openMazeCaches === true,
     dig,
     maze: book.maze,
     push,

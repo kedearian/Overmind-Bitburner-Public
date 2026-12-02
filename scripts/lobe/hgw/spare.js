@@ -10,7 +10,7 @@
 import { PORT, publish, peekOne } from "/core/ports.js";
 import { WORKER_FILE_BY_USE, WORKER_GB_BY_USE, ourGbByHost } from "/lobe/hgw/state.js";
 import { expPlan } from "/plan/hgw/exp.js";
-import { zeroIfFalsy } from "/core/helpers.js";
+import { zeroIfFalsy, valueOrIfFalsy } from "/core/helpers.js";
 
 // xg: the grow loop, one exp generation with xp
 const GEN_KEY = {
@@ -32,14 +32,6 @@ const FILE_OF = {
 // Shared empty stand-ins for a missing table or list: only read, never changed.
 const EMPTY_TABLE = {};
 const EMPTY_LIST = [];
-
-/** The list, or an empty list when it is missing. */
-function emptyListIfFalsy(list) {
-  if (list) {
-    return list;
-  }
-  return EMPTY_LIST;
-}
 
 /** The generations on HGW_SPARE, or fresh ones when the port is empty or junk. */
 export function readGenerations(ns, now) {
@@ -734,7 +726,7 @@ export function landingCycleSeconds(spare) {
  */
 export function waveDone(ctx, now, graceMs, slot = "wave") {
   const wave = ctx.spare[slot];
-  ctx.spare.tail = emptyListIfFalsy(ctx.spare.tail).filter((piece) => now < piece[3] + graceMs);
+  ctx.spare.tail = valueOrIfFalsy(ctx.spare.tail, EMPTY_LIST).filter((piece) => now < piece[3] + graceMs);
   if (!wave) {
     return true;
   }
@@ -756,7 +748,7 @@ export function waveDone(ctx, now, graceMs, slot = "wave") {
  * the legs to push (brain/orders.js marketPush: held, ready or armed), so every leg sent gets its wave.
  */
 export function pushWave(ns, ctx, want, pool, cands, idleGb, ask, opts, now, graceMs) {
-  const legs = emptyListIfFalsy(want.push).filter((leg) => leg.side === "grow" || leg.side === "hack");
+  const legs = valueOrIfFalsy(want.push, EMPTY_LIST).filter((leg) => leg.side === "grow" || leg.side === "hack");
   if (!legs.length || !(idleGb > 0) || ctx.paused) {
     return;
   }

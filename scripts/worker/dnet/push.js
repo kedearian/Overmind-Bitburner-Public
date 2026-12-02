@@ -8,26 +8,9 @@
 // maxCalls, when a call fails, or on a code change. Posts agent rows {role: "push", target, threads, calls, moved, row}; the last has gone.
 
 import { PORT, peekAtVersion, post } from "/core/ports.js";
-import { AGENT_FILES, WIRE_VERSION, findBody, shouldRetire, stampOf } from "/plan/dnet/book.js";
+import { AGENT_FILES, WIRE_VERSION, shouldRetire, stampOf, nonZeroNumberOr, viewStamp, agentRowFind } from "/plan/dnet/book.js";
 
 const NOTE_MS = 30000; // agent row cadence: the 50-slot DNET_FIND (Settings.ts:41); agentStaleMs 90 s outlives two
-
-/** Number(value), or the fallback when that is 0 or NaN. */
-function numberOrIfFalsy(value, fallback) {
-  const result = Number(value);
-  if (result) {
-    return result;
-  }
-  return fallback;
-}
-
-/** The view's stamp, or the empty view itself. */
-function viewStamp(view) {
-  if (view) {
-    return view.stamp;
-  }
-  return view;
-}
 
 /** @param {NS} ns */
 export async function main(ns) {
@@ -39,7 +22,7 @@ export async function main(ns) {
     targetArg = "";
   }
   const target = String(targetArg);
-  const maxCalls = Math.max(1, numberOrIfFalsy(ns.args[1], 40));
+  const maxCalls = Math.max(1, nonZeroNumberOr(ns.args[1], 40));
   const key = `${host}#push:${target}`;
   const ownStamp = stampOf(AGENT_FILES.map((fileName) => ns.read(fileName)));
   const firstView = peekAtVersion(ns, PORT["DNET_MAZE"], WIRE_VERSION);
@@ -48,7 +31,7 @@ export async function main(ns) {
   if (firstView && firstView.push) {
     frontierRow = firstView.push.row;
   }
-  const threads = Math.max(1, numberOrIfFalsy(thisScript.threads, 1));
+  const threads = Math.max(1, nonZeroNumberOr(thisScript.threads, 1));
   const row = {
     key,
     role: "push",
@@ -61,16 +44,7 @@ export async function main(ns) {
 
   // gone: the lobe drops the row at once
   function postRow(gone) {
-    const rowData = { ...row };
-    if (gone) {
-      rowData.gone = true;
-    }
-    const find = findBody(
-      "agent",
-      host,
-      key,
-      rowData,
-    );
+    const find = agentRowFind(host, key, row, gone);
     return post(ns, PORT["DNET_FIND"], find);
   }
 

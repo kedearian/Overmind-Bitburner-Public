@@ -18,19 +18,11 @@ import { UPGRADE_NAMES, advertCost, upgradePrice, officeSizeCost, officeOpenCost
 import { upgradeGain, sellWorth } from "/plan/corp/upgrades.js";
 import { productDevelopmentHours, firstProduct, PRODUCT_POWER, leadProduct, statLift, developmentGain, evenLift } from "/plan/corp/jobs.js";
 import { storageLevers } from "/plan/corp/storage.js";
-import { numberOrZero, valueOrIfFalsy } from "/core/helpers.js";
+import { numberOrZero, valueOrIfFalsy, wallClock } from "/core/helpers.js";
 
 const WILSON = UPGRADE_NAMES.wilson;
 const SEATS = 3; // seats a step (one call buys the run)
 const ADVERTS_A_PASS = 50; // each advert is its own game call
-
-/** Wall-clock milliseconds: performance.now where it exists (no ns call, 0 GB). */
-function wall() {
-  if (typeof performance !== "undefined" && performance && typeof performance.now === "function") {
-    return performance.now();
-  }
-  return Date.now();
-}
 
 /** The advertising factor (Division.ts:1027-1037). */
 export function advertFactor(awareness, popularity, factor) {
@@ -110,7 +102,7 @@ export function allocate({
   budget,
   planHorizonSeconds: secondsLeft,
   profitPerS,
-  clock = wall,
+  clock = wallClock,
   budgetMs = Infinity,
   spendAll = false,
   saveCap = Infinity,

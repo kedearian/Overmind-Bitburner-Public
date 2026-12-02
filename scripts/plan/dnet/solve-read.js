@@ -3,15 +3,7 @@
 // Owner: plan/dnet/solve.js (re-exported there). Pure, 0 GB: nothing here calls ns.
 
 import { RESPONSE_CODE, LETTERS, MODEL, DIGITS, WORDS, alphabetFor, guessRange, moduliFor, romanRange } from "/plan/dnet/solve-data.js";
-
-/** The value as a number, or `fallback` when that number is 0 or NaN. */
-function nonZeroNumberOr(value, fallback) {
-  const number = Number(value);
-  if (!number) {
-    return fallback;
-  }
-  return number;
-}
+import { nonZeroNumberOr } from "/plan/dnet/book.js";
 
 /** The value as a string, with null and undefined read as "". */
 function textOrEmptyIfMissing(value) {
@@ -303,7 +295,7 @@ export function attackEstimate(details) {
  * src/DarkNet/effects/effects.ts.
  *
  * Left out: the backdoor slowdown and the factor core/formulas.js authTimeFactor gives (The
- * B00ts of Perseus and SF15.3 make the call shorter, intelligence makes it longer). Each scales
+ * B00ts of Perseus, SF15.2 and intelligence make the call shorter). Each scales
  * every server alike, so the ranking holds, and nothing here backdoors.
  */
 export function authTimeMs(details, charisma, threads = 1) {

@@ -58,7 +58,7 @@ export async function main(ns) {
   }
   for (let i = 0; ; i = (i + 1) % ring.length) {
     if (port > 0) {
-      const portText = ns.peek(port);
+      const portText = ns.port.peek(port);
       let liveGeneration = undefined;
       if (typeof portText === "string" && portText !== "NULL PORT DATA") {
         try {

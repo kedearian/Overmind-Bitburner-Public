@@ -1,7 +1,7 @@
 // plan/dnet/data.js: the dark net's fixed tables: the one maze table, cache programs, and the
 // cache-message reader. 0 GB, pure, no imports.
 // The brain (brain/orders.js), the agents and the lobe all import from here. Model ids, response codes, word lists and primes live in plan/dnet/solve.js.
-// Sources: src/DarkNet/Enums.ts, effects/labyrinth.ts, effects/cacheFiles.ts (v3.0.1).
+// Sources: src/DarkNet/Enums.ts, effects/labyrinth.ts, effects/cacheFiles.ts.
 // Gotcha: the cache strings are pinned by test-dnet-lobe; a game update that rewords them
 // shows up there first.
 
@@ -27,10 +27,9 @@ export const LAB_AUGS = [
   "The L4w of Bayes",
   "The B1ade of Solomonoff",
 ];
+/** The aug the bonus maze pays, one level a spool, once all six maze augs are in. */
+export const THREAD_AUG = "The Thr3ad of Ariadne";
 export const RED_PILL_AUG = "The Red Pill";
-export const NEUROFLUX_AUG = "NeuroFlux Governor";
-/** The cache a walked maze drops (LAB_CACHE_NAME). */
-export const LAB_CACHE = "the_great_work";
 
 /** True for the rows right above an air gap (7, 15, 23...): every eighth row. */
 export function isPadRow(depth) {
@@ -105,7 +104,7 @@ export function labAugReward(installed, node, allowTRP) {
   const next = LAB_AUGS.find((name) => !have.has(name));
   if (next === undefined) {
     if (have.has(RED_PILL_AUG) || !allowTRP) {
-      return NEUROFLUX_AUG;
+      return THREAD_AUG;
     }
     return RED_PILL_AUG;
   }
@@ -181,23 +180,4 @@ export function cacheReward(message) {
     return { kind: "contracts" };
   }
   return { kind: "other", text: text.slice(0, 80) };
-}
-
-/**
- * Why a looter leaves this cache shut, or "" to open it. A maze cache queues its aug at once
- * (each queued aug raises every later aug price 1.9x), so off the maze route it waits for
- * the install: `open` is the lobe's view.openMazeCaches (a maze request, or the brain's last call).
- */
-export function cacheHoldReason(file, open) {
-  let name = file;
-  if (!name) {
-    name = "";
-  }
-  if (!String(name).includes(LAB_CACHE)) {
-    return "";
-  }
-  if (open === true) {
-    return "";
-  }
-  return "mazeCacheHeld";
 }

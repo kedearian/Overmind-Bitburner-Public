@@ -4,21 +4,16 @@
 // brain ships in the blade order (a thrall cannot read home). Pure, 0 GB.
 // Gotchas: KIND_* are our names, not the game's enum strings. Never name a local `share`.
 
+import { numberOrIfFalsy as numberOr } from "/core/helpers.js";
+
+export { numberOr };
+
 export function clamp(value, low, high) {
   const number = Number(value);
   if (!Number.isFinite(number)) {
     return low;
   }
   return Math.min(high, Math.max(low, number));
-}
-
-/** Number(value), or the fallback when that number is 0 or NaN. */
-export function numberOr(value, fallback) {
-  const number = Number(value);
-  if (number) {
-    return number;
-  }
-  return fallback;
 }
 
 /** The constants given, or FALLBACK_CONSTANTS when none are given. */

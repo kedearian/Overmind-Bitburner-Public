@@ -1,7 +1,7 @@
 // core/ports.js: the synapse map, the envelope, and the five port verbs. 0 GB.
 // Every port number lives here; no other file has a literal.
 // Shapes: "one" = one writer, `publish` (clear + write, no await between), readers peek;
-// "queue" = one reader drains it, writers `post` (tryWrite), never writePort (drops oldest).
+// "queue" = one reader drains it, writers `post` (tryWrite), never port.write (drops oldest).
 // Gotchas: objects cross by structuredClone, so no JSON; no field or function here may be
 // named after an ns leaf (test-schemas); no module state (the game shares module instances).
 
@@ -438,8 +438,8 @@ export function openEnvelope(raw, want = {}, onDrop = null) {
 /** One-port write: clear then write, no await between, so readers never see it empty. */
 export function publish(ns, port, msg) {
   try {
-    ns.clearPort(port);
-    ns.writePort(port, msg);
+    ns.port.clear(port);
+    ns.port.write(port, msg);
     return true;
   } catch {
     return false;
@@ -449,7 +449,7 @@ export function publish(ns, port, msg) {
 /** One-port read: the value or null. Never `read` a one-port. */
 export function peekOne(ns, port) {
   try {
-    const value = ns.peek(port);
+    const value = ns.port.peek(port);
     if (value === NULL_PORT) {
       return null;
     }
@@ -490,7 +490,7 @@ export function drain(ns, port, max = Infinity) {
   const out = [];
   try {
     while (out.length < max) {
-      const value = ns.readPort(port);
+      const value = ns.port.read(port);
       if (value === NULL_PORT) {
         break;
       }
@@ -505,7 +505,7 @@ export function drain(ns, port, max = Infinity) {
 /** Queue write: false when full (the old entries stay). */
 export function post(ns, port, msg) {
   try {
-    return ns.tryWritePort(port, msg) === true;
+    return ns.port.tryWrite(port, msg) === true;
   } catch {
     return false;
   }
@@ -518,7 +518,7 @@ export function post(ns, port, msg) {
 export async function waitForWrite(ns, ports, ms) {
   let portWaits;
   try {
-    portWaits = ports.map((port) => ns.nextPortWrite(port).then(() => port));
+    portWaits = ports.map((port) => ns.port.nextWrite(port).then(() => port));
   } catch {
     portWaits = [];
   }

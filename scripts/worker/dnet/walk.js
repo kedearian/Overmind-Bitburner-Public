@@ -12,7 +12,7 @@
 
 import { PORT, peekAtVersion, post } from "/core/ports.js";
 import { makeLog } from "/core/log.js";
-import { AGENT_FILES, WIRE_VERSION, findBody, shouldRetire, stampOf } from "/plan/dnet/book.js";
+import { AGENT_FILES, WIRE_VERSION, findBody, shouldRetire, stampOf, nonZeroNumberOr, valueOrIfFalsy, viewStamp } from "/plan/dnet/book.js";
 import { RESPONSE_CODE } from "/plan/dnet/solve-data.js";
 import { learnView, mapOf, markVisited, mazeFromMap, newMaze, parseMoveMessage, pickMap, planMove } from "/plan/dnet/maze.js";
 
@@ -20,31 +20,6 @@ const SAVE_EVERY = 25; // moves between map finds: at most 25 to redo against ~2
 const CHARISMA_RETRY_MS = 5000; // under the gate a move costs a full authenticate and teaches nothing
 const NOTE_MS = 30000; // agent row cadence, as the other drones (50-slot DNET_FIND)
 const VIEW_WAIT_MS = 30000; // a fresh walker waits this long for the view's saved map
-
-/** Number(value), or the fallback when that is 0 or NaN. */
-function numberOrIfFalsy(value, fallback) {
-  const result = Number(value);
-  if (result) {
-    return result;
-  }
-  return fallback;
-}
-
-/** The value, or the fallback when the value is falsy. */
-function valueOrIfFalsy(value, fallback) {
-  if (value) {
-    return value;
-  }
-  return fallback;
-}
-
-/** The view's stamp, or the empty view itself. */
-function viewStamp(view) {
-  if (view) {
-    return view.stamp;
-  }
-  return view;
-}
 
 function viewNow(ns) {
   return peekAtVersion(ns, PORT["DNET_MAZE"], WIRE_VERSION);
@@ -135,14 +110,14 @@ export async function main(ns) {
     // charisma is the maze's first check; wait, never exit (exiting loses our place)
     if (!charismaNeeded) {
       try {
-        charismaNeeded = numberOrIfFalsy(ns.dnet.getServerRequiredCharismaLevel(lab), 0);
+        charismaNeeded = nonZeroNumberOr(ns.dnet.getServerRequiredCharismaLevel(lab), 0);
       } catch {
         charismaNeeded = 0;
       }
     }
     let charismaHave = 0;
     if (view) {
-      charismaHave = numberOrIfFalsy(view.charisma, 0);
+      charismaHave = nonZeroNumberOr(view.charisma, 0);
     }
     if (charismaNeeded > 0 && charismaHave > 0 && charismaHave < charismaNeeded) {
       log.decide("cha", "wait", { have: Math.round(charismaHave), need: charismaNeeded });

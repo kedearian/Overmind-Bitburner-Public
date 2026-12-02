@@ -10,7 +10,7 @@ import { cityFill } from "/plan/corp/storage.js";
 import { labSection, isLab } from "/plan/corp/lab.js";
 import { materialsOf, wantedDivisions, matchDivisionNames, productDivisions, extraFeederDivision, extraProductDivisions, productDivisionCap } from "/plan/corp/divisions.js";
 import { productSection } from "/plan/corp/products.js";
-import { numberOrIfFalsy } from "/core/helpers.js";
+import { numberOrIfFalsy, fieldNumberOrIfFalsy } from "/core/helpers.js";
 
 // the division choice and the products live in divisions.js and products.js; every reader keeps its import (not
 // `export ... from`: the game leaves that path unresolved)
@@ -28,14 +28,6 @@ export {
 // a money amount as whole billions, like "$12b"
 function formatBillions(amount) {
   return `$${(amount / 1e9).toFixed(0)}b`;
-}
-
-// Number(object[key]) when the object exists; the fallback when the object is missing or the number is 0 or NaN
-function fieldNumberOrIfFalsy(object, key, fallback) {
-  if (!object) {
-    return fallback;
-  }
-  return numberOrIfFalsy(object[key], fallback);
 }
 
 /** The pass context every section reads and mutates (the decide locals). */

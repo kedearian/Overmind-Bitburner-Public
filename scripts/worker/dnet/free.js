@@ -9,26 +9,9 @@
 // Posts agent rows {role: "free", target, threads, calls, gb} on DNET_FIND. We take the RAM; the owner keeps the bill.
 
 import { PORT, peekAtVersion, post } from "/core/ports.js";
-import { AGENT_FILES, STAND_FILE, WIRE_VERSION, findBody, shouldRetire, stampOf } from "/plan/dnet/book.js";
+import { AGENT_FILES, STAND_FILE, WIRE_VERSION, shouldRetire, stampOf, nonZeroNumberOr, viewStamp, agentRowFind } from "/plan/dnet/book.js";
 
 const NOTE_MS = 30000; // agent row cadence: the 50-slot DNET_FIND (Settings.ts:41); agentStaleMs 90 s outlives two
-
-/** Number(value), or the fallback when that is 0 or NaN. */
-function numberOrIfFalsy(value, fallback) {
-  const result = Number(value);
-  if (result) {
-    return result;
-  }
-  return fallback;
-}
-
-/** The view's stamp, or the empty view itself. */
-function viewStamp(view) {
-  if (view) {
-    return view.stamp;
-  }
-  return view;
-}
 
 /** @param {NS} ns */
 export async function main(ns) {
@@ -40,7 +23,7 @@ export async function main(ns) {
     targetArg = host;
   }
   const target = String(targetArg);
-  const threads = Math.max(1, numberOrIfFalsy(thisScript.threads, 1));
+  const threads = Math.max(1, nonZeroNumberOr(thisScript.threads, 1));
   const key = `${host}#free:${target}`;
   const ownStamp = stampOf(AGENT_FILES.map((fileName) => ns.read(fileName)));
   const row = {
@@ -54,22 +37,13 @@ export async function main(ns) {
 
   // gone: the lobe drops the row at once, so the target is free to staff again
   function postRow(gone) {
-    const rowData = { ...row };
-    if (gone) {
-      rowData.gone = true;
-    }
-    const find = findBody(
-      "agent",
-      host,
-      key,
-      rowData,
-    );
+    const find = agentRowFind(host, key, row, gone);
     return post(ns, PORT["DNET_FIND"], find);
   }
 
   function blockedRamLeft() {
     try {
-      return numberOrIfFalsy(ns.dnet.getBlockedRam(target), 0);
+      return nonZeroNumberOr(ns.dnet.getBlockedRam(target), 0);
     } catch {
       return 0;
     }
@@ -134,7 +108,7 @@ export async function main(ns) {
 function roomToGrow(ns, host, threads) {
   let ramPerThread = 0;
   try {
-    ramPerThread = numberOrIfFalsy(ns.self().ramUsage, 0);
+    ramPerThread = nonZeroNumberOr(ns.self().ramUsage, 0);
   } catch {
     ramPerThread = 0;
   }

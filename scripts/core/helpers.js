@@ -119,3 +119,44 @@ export function messageOrError(err) {
   }
   return err;
 }
+
+/** The value when it is truthy, else a new empty list. */
+export function listOrEmptyIfFalsy(value) {
+  if (value) {
+    return value;
+  }
+  return [];
+}
+
+/** The value when it is an array, else a new empty list. */
+export function arrayOrEmpty(value) {
+  if (Array.isArray(value)) {
+    return value;
+  }
+  return [];
+}
+
+/** object[key], an empty object read in place of a falsy object. */
+export function fieldOfOrEmpty(object, key) {
+  if (!object) {
+    const empty = {};
+    return empty[key];
+  }
+  return object[key];
+}
+
+/** Number(object[key]) when the object exists; the fallback when the object is missing or the number is 0 or NaN. */
+export function fieldNumberOrIfFalsy(object, key, fallback) {
+  if (!object) {
+    return fallback;
+  }
+  return numberOrIfFalsy(object[key], fallback);
+}
+
+/** Wall-clock milliseconds: performance.now where it exists, else Date.now. */
+export function wallClock() {
+  if (typeof performance !== "undefined" && performance && typeof performance.now === "function") {
+    return performance.now();
+  }
+  return Date.now();
+}

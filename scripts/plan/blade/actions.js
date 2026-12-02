@@ -8,6 +8,7 @@ import {
   numberOr, constantsOrFallback,
 } from "/plan/blade/data.js";
 import { intelligenceBonus } from "/core/formulas.js";
+import { objectOrEmptyIfFalsy } from "/core/helpers.js";
 
 /** The person's raw skill by name, 0 when the person or the skill is missing. */
 function rawSkillOf(person, name) {
@@ -24,14 +25,6 @@ function playerMultOf(person, key) {
     value = person.mults[key];
   }
   return Number(value);
-}
-
-/** The mults given, or an empty object when none are given. */
-function multsOrEmptyIfFalsy(mults) {
-  if (mults) {
-    return mults;
-  }
-  return {};
 }
 
 /** calculateStaminaPenalty. Full competence at half the maximum, linear below it. */
@@ -71,7 +64,7 @@ function termsOf(action) {
 const TERMS = new WeakMap(); // action -> [stat, weight, decay] for each stat with a weight, in STATS order (a cache)
 export function successChance(action, person, env = {}) {
   const constants = constantsOrFallback(env.constants);
-  const mults = multsOrEmptyIfFalsy(env.mults);
+  const mults = objectOrEmptyIfFalsy(env.mults);
   const level = numberOr(env.level, 1);
   if (action.requiresCommunity && !(Number(env.comms) > 0)) {
     return 0;
@@ -118,7 +111,7 @@ export function successChance(action, person, env = {}) {
 /** Action.getActionTime, in seconds. A black operation takes half as long again. */
 export function actionSeconds(action, person, env = {}) {
   const constants = constantsOrFallback(env.constants);
-  const mults = multsOrEmptyIfFalsy(env.mults);
+  const mults = objectOrEmptyIfFalsy(env.mults);
   const level = numberOr(env.level, 1);
   const difficulty = difficultyOf(action, level);
   const effAgi = effectiveStat(person, "agility", mults);
@@ -185,7 +178,7 @@ export function damageOf(action, level = 1, constants) {
 
 /** calculateMaxStamina. Agility carries it, and Cyber's Edge multiplies it. */
 export function maxStaminaOf(person, staminaBonus, mults) {
-  const base = Math.pow(effectiveStat(person, "agility", multsOrEmptyIfFalsy(mults)), 0.8);
+  const base = Math.pow(effectiveStat(person, "agility", objectOrEmptyIfFalsy(mults)), 0.8);
   const playerMult = playerMultOf(person, "bladeburner_max_stamina");
   // multiplierByName gets mults as given: a null mults reads as 0 there
   return Math.max(1e-9, (base + numberOr(staminaBonus, 0)) * multiplierByName(mults, MULTIPLIER_NAMES.stamina) * playerMult);
@@ -201,18 +194,18 @@ export function staminaBonusOf(person, maxStamina, mults) {
     return 0;
   }
   const playerMult = playerMultOf(person, "bladeburner_max_stamina");
-  const scale = multiplierByName(multsOrEmptyIfFalsy(mults), MULTIPLIER_NAMES.stamina) * playerMult;
+  const scale = multiplierByName(objectOrEmptyIfFalsy(mults), MULTIPLIER_NAMES.stamina) * playerMult;
   if (!(scale > 0)) {
     return 0;
   }
-  const base = Math.pow(effectiveStat(person, "agility", multsOrEmptyIfFalsy(mults)), 0.8);
+  const base = Math.pow(effectiveStat(person, "agility", objectOrEmptyIfFalsy(mults)), 0.8);
   return Math.max(0, max / scale - base);
 }
 
 /** calculateStaminaGainPerSecond. */
 export function staminaGainPerSecond(person, maxStamina, mults, constants) {
   const gameConstants = constantsOrFallback(constants);
-  const effAgi = effectiveStat(person, "agility", multsOrEmptyIfFalsy(mults));
+  const effAgi = effectiveStat(person, "agility", objectOrEmptyIfFalsy(mults));
   const bonus = numberOr(maxStamina, 0) / gameConstants.MaxStaminaToGainFactor;
   const gain = (gameConstants.StaminaGainPerSecond + bonus) * Math.pow(effAgi, 0.17);
   const playerMult = playerMultOf(person, "bladeburner_stamina_gain");

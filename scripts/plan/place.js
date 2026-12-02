@@ -13,7 +13,7 @@
 // rowGb. Field reads that match an ns leaf bill RAM: use x["stock"], never a dotted read of it.
 
 import { CHILD_FILES, CHILDREN, SNIPE_RAM_GB } from "/plan/corp/children.js";
-import { valueOrIfFalsy, valueOrIfMissing } from "/core/helpers.js";
+import { valueOrIfFalsy, valueOrIfMissing, finiteNumberOr } from "/core/helpers.js";
 
 const PORTS_FILE = "core/ports.js";
 const HELPERS_FILE = "core/helpers.js";
@@ -514,13 +514,6 @@ function round2(value) {
   return Math.round(value * 100) / 100;
 }
 
-function finiteOrZero(value) {
-  if (typeof value === "number" && Number.isFinite(value)) {
-    return value;
-  }
-  return 0;
-}
-
 // The GB a per-host total holds for this host, 0 when it has none.
 function gbOn(totals, hostName) {
   return valueOrIfFalsy(totals[hostName], 0);
@@ -572,14 +565,14 @@ export function placePlan({
   configuration: cfg = {},
 } = {}) {
   const config = { ...DEFAULTS, ...cfg };
-  const usable = hosts.filter((server) => server.rooted === true && server.kind !== "hash" && finiteOrZero(server.maxGb) > 0);
+  const usable = hosts.filter((server) => server.rooted === true && server.kind !== "hash" && finiteNumberOr(server.maxGb) > 0);
   usable.sort(byHostName);
   const byHost = Object.fromEntries(usable.map((server) => [server.host, server]));
   const home = usable.find((server) => server.kind === "home");
   // home first: every lobe and due pad fits on home with the margin to spare. The home pads
   // (the dnet farm) are not in the test: they take what is left (7b)
-  const wantsGb = wants.reduce((sum, want) => sum + finiteOrZero(want.ramGigabytes), 0);
-  const biggestOneShot = oneShots.reduce((most, oneShot) => Math.max(most, finiteOrZero(oneShot.ramGigabytes)), 0);
+  const wantsGb = wants.reduce((sum, want) => sum + finiteNumberOr(want.ramGigabytes), 0);
+  const biggestOneShot = oneShots.reduce((most, oneShot) => Math.max(most, finiteNumberOr(oneShot.ramGigabytes)), 0);
   const homeNeed = brainGb + wantsGb + biggestOneShot + config.homeMarginGb;
   let homeFirst = false;
   if (home) {
@@ -636,12 +629,12 @@ export function placePlan({
       continue; // host gone or unrooted: placed again below
     }
     kept.add(runningLobe.key);
-    addTo(lobeGb, runningLobe.host, finiteOrZero(runningLobe.ramGigabytes));
-    out.keep.push({ key: runningLobe.key, host: runningLobe.host, ramGigabytes: finiteOrZero(runningLobe.ramGigabytes) });
+    addTo(lobeGb, runningLobe.host, finiteNumberOr(runningLobe.ramGigabytes));
+    out.keep.push({ key: runningLobe.key, host: runningLobe.host, ramGigabytes: finiteNumberOr(runningLobe.ramGigabytes) });
   }
 
   function free(server) {
-    return server.maxGb - finiteOrZero(server.usedGb) - gbOn(newGb, server.host) - gbOn(padGb, server.host);
+    return server.maxGb - finiteNumberOr(server.usedGb) - gbOn(newGb, server.host) - gbOn(padGb, server.host);
   }
   // room for a want: on home a want not pinned there must stay out of the reserve
   function room(server, pin) {
@@ -674,7 +667,7 @@ export function placePlan({
   }
   // workers that may end there
   function reclaim(server) {
-    return Math.max(0, finiteOrZero(server.usedGb) - gbOn(lobeGb, server.host));
+    return Math.max(0, finiteNumberOr(server.usedGb) - gbOn(lobeGb, server.host));
   }
   function padOk(server) {
     return !(server.kind === "home" && server.maxGb < config.smallHomeGb);
@@ -884,12 +877,12 @@ export function placePlan({
     if (home) {
       outside = Math.max(0, home.maxGb - reserve - gbOn(lobeGb, home.host) - gbOn(padGb, home.host));
     }
-    const total = Math.min(Math.max(finiteOrZero(homePad.ramGigabytes), finiteOrZero(homePad.runningGb)), outside);
-    out.homeGrants[homePad.key] = round2(Math.min(finiteOrZero(homePad.ramGigabytes), outside));
+    const total = Math.min(Math.max(finiteNumberOr(homePad.ramGigabytes), finiteNumberOr(homePad.runningGb)), outside);
+    out.homeGrants[homePad.key] = round2(Math.min(finiteNumberOr(homePad.ramGigabytes), outside));
     if (!(total > 0)) {
       continue;
     }
-    const runningPart = Math.min(finiteOrZero(homePad.runningGb), total);
+    const runningPart = Math.min(finiteNumberOr(homePad.runningGb), total);
     const need = total - runningPart;
     const freeNow = room(home, "home");
     addTo(lobeGb, home.host, runningPart);
@@ -955,7 +948,7 @@ export function homeHeldGb(place) {
     pads = place.pads;
   }
   const held = pads.filter((pad) => pad.host === "home" && !DRONE_PADS.includes(pad.key));
-  return round2(held.reduce((sum, pad) => sum + finiteOrZero(valueOrIfMissing(pad.held, pad.ramGigabytes)), 0));
+  return round2(held.reduce((sum, pad) => sum + finiteNumberOr(valueOrIfMissing(pad.held, pad.ramGigabytes)), 0));
 }
 
 function kindOf(server) {
@@ -994,8 +987,8 @@ export function planPlace(context) {
   const net = valueOrIfFalsy(world.net, {});
   const hosts = valueOrIfFalsy(net.hosts, []).map((server) => ({
     host: server.name,
-    maxGb: finiteOrZero(server.maxGb),
-    usedGb: finiteOrZero(server.usedGb),
+    maxGb: finiteNumberOr(server.maxGb),
+    usedGb: finiteNumberOr(server.usedGb),
     rooted: server.rooted === true,
     kind: kindOf(server),
   }));
@@ -1027,7 +1020,7 @@ export function planPlace(context) {
   // (RamCostGenerator.ts:82-95)
   let sf4 = 0;
   if (world.node && world.node.ownedSourceFiles) {
-    sf4 = finiteOrZero(world.node.ownedSourceFiles[4]);
+    sf4 = finiteNumberOr(world.node.ownedSourceFiles[4]);
   }
   let inBn4 = false;
   if (world.node) {

@@ -4,6 +4,7 @@
 
 import { makeLine, withTip } from "/lobe/eye/pages.js";
 import { DASH, isNumber, tableRowLine, textOrDash, keyInWords } from "/lobe/eye/rows.js";
+import { valueOrIfFalsy } from "/core/helpers.js";
 
 /** A figure padded on the left to a fixed width. */
 function column(value, width = 5) {
@@ -19,14 +20,6 @@ function percentColumn(value, width) {
   return text.padStart(width);
 }
 
-/** The value itself when it is truthy, else "?". */
-function orQuestion(value) {
-  if (value) {
-    return value;
-  }
-  return "?";
-}
-
 /** A sleeve task row (lobe/sleeve.js taskOf) in words. */
 export function sleeveTaskText(task) {
   if (!task || typeof task !== "object") {
@@ -35,35 +28,35 @@ export function sleeveTaskText(task) {
   switch (task.kind) {
     case "recovery": return "shock recovery";
     case "sync": return "synchronize";
-    case "crime": return `crime: ${orQuestion(task.target)}`;
+    case "crime": return `crime: ${valueOrIfFalsy(task.target, "?")}`;
     case "faction": {
       let workType = "";
       if (task.type) {
         workType = ` (${task.type})`;
       }
-      return `faction: ${orQuestion(task.target)}${workType}`;
+      return `faction: ${valueOrIfFalsy(task.target, "?")}${workType}`;
     }
-    case "company": return `company: ${orQuestion(task.target)}`;
+    case "company": return `company: ${valueOrIfFalsy(task.target, "?")}`;
     case "gym": {
       let place = "";
       if (task.target) {
         place = ` at ${task.target}`;
       }
-      return `gym: ${orQuestion(task.stat)}${place}`;
+      return `gym: ${valueOrIfFalsy(task.stat, "?")}${place}`;
     }
     case "class": {
       let place = "";
       if (task.target) {
         place = ` at ${task.target}`;
       }
-      return `class: ${orQuestion(task.course)}${place}`;
+      return `class: ${valueOrIfFalsy(task.course, "?")}${place}`;
     }
     case "blade": {
       let contract = "";
       if (task.contract) {
         contract = ` (${task.contract})`;
       }
-      return `bladeburner: ${orQuestion(task.action)}${contract}`;
+      return `bladeburner: ${valueOrIfFalsy(task.action, "?")}${contract}`;
     }
     default: return "idle";
   }

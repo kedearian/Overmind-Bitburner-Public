@@ -7,15 +7,7 @@
 
 import { BOOST_MATERIALS, CITIES, UNLOCK_NAMES, boostQuantities, officeOpenCost, warehouseOpenCost } from "/plan/corp/data.js";
 import { outputFraction } from "/plan/corp/money.js";
-import { numberOrIfFalsy } from "/core/helpers.js";
-
-// Number(object[key]) when the object exists; the fallback when the object is missing or the number is 0 or NaN
-function fieldNumberOrIfFalsy(object, key, fallback) {
-  if (!object) {
-    return fallback;
-  }
-  return numberOrIfFalsy(object[key], fallback);
-}
+import { numberOrIfFalsy, fieldNumberOrIfFalsy } from "/core/helpers.js";
 
 /**
  * What every warehouse still wants of the four boosts, per division: cities full (95% of the

@@ -8,6 +8,7 @@
 // the Eye's map lobe -> {at, mode, why, state, supply, answers, value} (null: no port data).
 
 import { isNumber, textOrDash } from "/lobe/eye/rows.js";
+import { valueOrIfMissing, valueOrIfFalsy } from "/core/helpers.js";
 
 /** A number rounded to a whole, or null when it is not a number. */
 function whole(value) {
@@ -33,22 +34,6 @@ function isObject(value) {
   return typeof value === "object";
 }
 
-/** The value, or null when it is null or undefined. */
-function nullIfMissing(value) {
-  if (value === null || value === undefined) {
-    return null;
-  }
-  return value;
-}
-
-/** The value, or null when it is empty (0, "", false, NaN, null, undefined). */
-function nullIfEmpty(value) {
-  if (value) {
-    return value;
-  }
-  return null;
-}
-
 // Readers for one field of a lobe's state; a missing state (null) reads null.
 
 /** The field, or null when the state or the field is missing. */
@@ -56,7 +41,7 @@ function fieldOf(state, key) {
   if (!state) {
     return null;
   }
-  return nullIfMissing(state[key]);
+  return valueOrIfMissing(state[key], null);
 }
 
 /** The field when it is not empty, else null. */
@@ -64,7 +49,7 @@ function filledOf(state, key) {
   if (!state) {
     return null;
   }
-  return nullIfEmpty(state[key]);
+  return valueOrIfFalsy(state[key], null);
 }
 
 /** The field rounded to a whole. */
@@ -123,8 +108,8 @@ function lobeInfo(report, now) {
     age = Math.max(0, whole(now - report.at));
   }
   return {
-    mode: nullIfMissing(report.mode),
-    why: nullIfMissing(report.why),
+    mode: valueOrIfMissing(report.mode, null),
+    why: valueOrIfMissing(report.why, null),
     age,
   };
 }
@@ -155,10 +140,10 @@ function goBlock(planBlock, report, now) {
   const played = Object.entries(stats).filter(([, record]) => record && (record.wins > 0 || record.losses > 0));
   const bonusRows = played.map(([opponent, record]) => [
     opponent,
-    nullIfMissing(record.bonusPercent),
-    nullIfMissing(record.wins),
-    nullIfMissing(record.losses),
-    nullIfMissing(record.winStreak),
+    valueOrIfMissing(record.bonusPercent, null),
+    valueOrIfMissing(record.wins, null),
+    valueOrIfMissing(record.losses, null),
+    valueOrIfMissing(record.winStreak, null),
   ]);
   bonusRows.sort((first, second) => bonusOrZero(second) - bonusOrZero(first));
   const bonus = bonusRows.slice(0, 7);
@@ -215,7 +200,7 @@ function cachesOf(found) {
     prizes = [];
   }
   return {
-    opened: nullIfMissing(found.opened),
+    opened: valueOrIfMissing(found.opened, null),
     money: whole(found.money),
     gifts: Object.keys(gifts).length,
     prizes: prizes.slice(0, 4),
@@ -341,7 +326,7 @@ function hacknetBlock(planBlock, report, now) {
       unit.level,
       unit["ram"],
       unit.cores,
-      nullIfMissing(unit.cache),
+      valueOrIfMissing(unit.cache, null),
       twoPlaces(unit.production),
     ]);
   }
@@ -424,11 +409,11 @@ function skillsOf(sleeve) {
 function bodyRow(sleeveState, sleeve) {
   return [
     sleeve.bodyIndex,
-    nullIfEmpty(sleeve.task),
+    valueOrIfFalsy(sleeve.task, null),
     whole(sleeve.shock),
     whole(sleeve.sync),
     ...skillsOf(sleeve),
-    nullIfEmpty(sleeve.city),
+    valueOrIfFalsy(sleeve.city, null),
     planWhy(sleeveState, sleeve.bodyIndex),
   ];
 }
@@ -502,7 +487,7 @@ function bladeBlock(planBlock, report, now) {
   const bladeState = stateOfReport(report);
   let action = null;
   if (bladeState && bladeState.action) {
-    action = nullIfEmpty(bladeState.action.name);
+    action = valueOrIfFalsy(bladeState.action.name, null);
   }
   let rankPerS = null;
   if (bladeState && isNumber(bladeState.rankPerS)) {
@@ -512,9 +497,9 @@ function bladeBlock(planBlock, report, now) {
   if (bladeState && bladeState.blackOps) {
     const ops = bladeState.blackOps;
     blackOps = {
-      done: nullIfMissing(ops.done),
-      next: nullIfEmpty(ops.next),
-      nextRank: nullIfMissing(ops.nextRank),
+      done: valueOrIfMissing(ops.done, null),
+      next: valueOrIfFalsy(ops.next, null),
+      nextRank: valueOrIfMissing(ops.nextRank, null),
       chance: numberOf(ops, "chance"),
     };
   }
@@ -677,7 +662,7 @@ function planWhy(sleeveState, index) {
   if (!found) {
     return null;
   }
-  return nullIfEmpty(found.why);
+  return valueOrIfFalsy(found.why, null);
 }
 
 /** The Eye's view: the brain's view with the live systems block laid over it. */

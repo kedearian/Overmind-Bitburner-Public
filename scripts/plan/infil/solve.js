@@ -12,13 +12,16 @@ export const NICE_WORDS = new Set([
   "diplomatic", "helpful", "giving", "kind", "hardworking", "patient",
   "dynamic", "loyal", "straightforward",
 ]);
-/** WireCuttingModel.ts colorNames; React hands #FFC107 back as rgb(). */
+/** WireCuttingModel.ts colorNames, keyed by the hex colour and by the rgb() form the browser hands back. */
 export const WIRE_COLORS = {
-  red: "RED",
-  white: "WHITE",
-  blue: "BLUE",
-  "rgb(255,193,7)": "YELLOW",
-  "#ffc107": "YELLOW",
+  "#d55e00": "RED",
+  "rgb(213,94,0)": "RED",
+  "#f0e442": "YELLOW",
+  "rgb(240,228,66)": "YELLOW",
+  "#0072b2": "BLUE",
+  "rgb(0,114,178)": "BLUE",
+  "#ffffff": "WHITE",
+  "rgb(255,255,255)": "WHITE",
 };
 export const ARROW_KEY = {
   "↑": "ArrowUp",

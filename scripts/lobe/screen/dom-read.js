@@ -9,6 +9,35 @@
 
 import { click, flattenSpaces, attemptOr, findByText, waitUntil, openPage, goToTerminal, parseAmount, setInput, OUR_WINDOWS_SELECTOR } from "/lobe/screen/dom-core.js";
 
+/** Crimes.ts workName (the words after "You are attempting ") to the CrimeType name. */
+export const CRIME_BY_WORK_NAME = {
+  "to shoplift": "Shoplift",
+  "to rob a store": "Rob Store",
+  "to mug": "Mug",
+  "larceny": "Larceny",
+  "to deal drugs": "Deal Drugs",
+  "to forge bonds": "Bond Forgery",
+  "to traffic arms": "Traffick Arms",
+  "homicide": "Homicide",
+  "grand theft auto": "Grand Theft Auto",
+  "to kidnap": "Kidnap",
+  "to assassinate": "Assassination",
+  "a heist": "Heist",
+};
+
+/** The crime a "You are attempting ..." line names, as its CrimeType name, or null for any other line. */
+export function crimeFromLine(text) {
+  const found = text.match(/^You are attempting (.+)$/);
+  if (!found) {
+    return null;
+  }
+  const crimeName = CRIME_BY_WORK_NAME[found[1]];
+  if (crimeName === undefined) {
+    return found[1];
+  }
+  return crimeName;
+}
+
 /** A graft shows on screen (overview "Grafting an Augmentation" or Work page "Stop grafting"); the terminal, tails and Eye never count. */
 export function graftOnScreen(doc) {
   const panel = attemptOr(() => {
@@ -68,9 +97,9 @@ export function readFocusedHeading(doc) {
     if (/^You are currently (taking|studying|training) /.test(heading)) {
       return { type: "CLASS" };
     }
-    const crime = heading.match(/^You are attempting (?:to )?(.+)$/);
+    const crime = crimeFromLine(heading);
     if (crime) {
-      return { type: "CRIME", crime: crime[1] };
+      return { type: "CRIME", crime: crime };
     }
   }
   return null;
@@ -121,9 +150,11 @@ export function readOverviewWork(doc) {
   if (company) {
     return { known: true, work: { type: "COMPANY", company: company[1] } };
   }
-  const crime = firstMatch(/^You are attempting to (.+)$/);
-  if (crime) {
-    return { known: true, work: { type: "CRIME", crime: crime[1] } };
+  for (const text of texts) {
+    const crime = crimeFromLine(text);
+    if (crime) {
+      return { known: true, work: { type: "CRIME", crime: crime } };
+    }
   }
   // CharacterOverview.tsx: header "Grafting an Augmentation", detail "Grafting <aug>"
   if (firstMatch(/^Grafting an Augmentation$/)) {

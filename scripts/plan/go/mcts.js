@@ -6,14 +6,14 @@
 // Gotchas: a generator like planPlay; do not cut the playout budget, a smaller one loses games. 0 GB.
 
 import { BLACK, WHITE, DEAD, historyOf, historyWith } from "/plan/go/board.js";
-import { seededRandom, wallClock } from "/plan/go/search.js";
+import { seededRandom } from "/plan/go/search.js";
 import { geometryFor, putStone, areaScore, hashCells } from "/plan/go/life-base.js";
 import { factionCode, readForReply } from "/plan/go/ai.js";
 import { chooseReply } from "/plan/go/ai-moves.js";
 import { ENDGAME_EMPTIES, emptyCount, solveEndgame, endgamePlan } from "/plan/go/endgame.js";
 import { MODEL_PLIES, UCT_EXPLORATION, DEFAULT_PLAYOUTS, newPlayoutScratch, playout, newOurNode, newTheirNode, newEndNode, ourActions } from "/plan/go/mcts-tree.js";
 import { playtimeRolls, widenRoot, knownPart } from "/plan/go/known.js";
-import { numberOrZero } from "/core/helpers.js";
+import { numberOrZero, wallClock } from "/core/helpers.js";
 
 export { MODEL_PLIES };
 

@@ -1,7 +1,7 @@
 // lobe/eye.js: the Eye. It peeks WORLD, EYE_VIEW and every REPORT_<lobe> port each second, draws the dock, turns
 // button presses into `request`s on INBOX and shows the brain's answers. It plans nothing: it shows WORLD's header,
 // the brain's EYE_VIEW and each lobe's own report, one peek a second per port (a peek clones the body).
-// CMD_EYE carries only `stop` and the brain's order. 1.60 GB (base only: peek, tryWritePort, getStyles and atExit
+// CMD_EYE carries only `stop` and the brain's order. 1.60 GB (base only: port.peek, port.tryWrite, getStyles and atExit
 // bill 0; the page comes through eval). Any host.
 // Gotchas: every tick step and every click handler sits in try/catch, as one throw outside would end the Eye. Click
 // handlers only queue, and the loop posts. A view click (pane, tab, pager) re-renders at once from the last frame

@@ -8,21 +8,12 @@
 // Gotchas: a timeout logs nothing, so a guess is resent (three tries: we make no backdoors); a log read
 // REMOVES the lines another scout's crack may wait on, so the caller claims the host first.
 
-import { findBody } from "/plan/dnet/book.js";
+import { findBody, nonZeroNumberOr } from "/plan/dnet/book.js";
 import { RESPONSE_CODE, attackDone, feedBatch, matchAnswers, nextBatch, offerCandidate, parseLogLines, planAttack } from "/plan/dnet/solve.js";
 import { heldMark } from "/plan/dnet/policy.js";
 
 const HARVEST_RETRY_MS = 60000; // a log read refused for an unknown reason: short skip
 const LOG_LINES = 200; // MAX_LOG_LINES (packetSniffing.ts): the whole log, so noise pushed mid-batch never hides an answer
-
-/** The value as a number, or the fallback when that number is 0 or NaN. */
-function nonZeroNumberOr(value, fallback) {
-  const converted = Number(value);
-  if (converted) {
-    return converted;
-  }
-  return fallback;
-}
 
 /** The keys of a map, or none when there is no map. */
 function keysOf(map) {

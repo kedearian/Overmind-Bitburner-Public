@@ -21,21 +21,13 @@ import { zeroStandingBuys } from "/plan/corp/supply.js";
 import { marketTa2PointsShort } from "/plan/corp/office.js";
 import { snipePending, snipeHoldEnd } from "/plan/corp/snipe.js";
 import { leadProduct, developmentMinutesLeft, developmentMinuteValue } from "/plan/corp/jobs.js";
-import { finiteOrNull as finiteOr, objectOrEmptyIfFalsy, textOrEmptyIfFalsy, valueOrIfMissing } from "/core/helpers.js";
+import { finiteOrNull as finiteOr, objectOrEmptyIfFalsy, textOrEmptyIfFalsy, valueOrIfMissing, listOrEmptyIfFalsy } from "/core/helpers.js";
 
 const TABLE_FILE = "data/os-corp.txt";
 const SNIPE_TIMEOUT_MS = 120e3; // the snipe drone waits two to four corp cycles (40 s at most out of bonus time)
 // a child's reply lands before its script exits and frees its RAM: the next exec waits for that exit, this long at most
 const EXIT_WAIT_MS = 2000;
 const NO_ROOM_ERR_MS = 120e3; // a granted pad full this long is an error; shorter is the install's refill (lobe main)
-
-/** The value when it is truthy, else a new empty list. */
-function listOrEmptyIfFalsy(value) {
-  if (value) {
-    return value;
-  }
-  return [];
-}
 
 /** owner[key] when the owner and the field are both truthy, else a new empty object. */
 function fieldOrEmptyIfFalsy(owner, key) {
@@ -1302,7 +1294,7 @@ export async function main(ns) {
       return;
     }
     if (order) {
-      cfg = { ...DEFAULTS, ...objectOrEmptyIfFalsy(order.configuration) };
+      cfg = kit.config(DEFAULTS);
       cfg.list_after_round = nodeListingRound(cfg, finiteOr(objectOrEmptyIfFalsy(order.want).valuationMult)); // the node's valuation mult
     }
     if (order && !lobe.lobeMemory) {

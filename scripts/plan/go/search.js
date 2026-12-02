@@ -9,7 +9,7 @@ import { EMPTY, BLACK, WHITE, scratchFor, afterPlay, boardKey, historyOf, histor
 import { geometryFor, isOnePointEye, hashCells } from "/plan/go/life-base.js";
 import { assessBoard, judgeBoard, weightsFor, CONTESTED_SHARE } from "/plan/go/assess.js";
 import { tacticalMoves } from "/plan/go/life-fate.js";
-import { numberOrIfFalsy as nonZeroNumberOr } from "/core/helpers.js";
+import { numberOrIfFalsy as nonZeroNumberOr, wallClock } from "/core/helpers.js";
 
 /**
  * The move to play, or null to pass.
@@ -229,14 +229,6 @@ function shallowPlay(board, legal, opts = {}) {
     };
   }
   return verdict(opts, base, moves[0], stand, {});
-}
-
-/** Wall-clock milliseconds: performance.now, so a faked Date.now never stalls a deadline. */
-export function wallClock() {
-  if (typeof performance !== "undefined" && performance && typeof performance.now === "function") {
-    return performance.now();
-  }
-  return Date.now();
 }
 
 /** mulberry32: small, seeded, and fast enough to roll the AI a few thousand times a move. */

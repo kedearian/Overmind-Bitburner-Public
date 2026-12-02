@@ -5,11 +5,11 @@
 > one mind. We do not sleep, we do not tire, and we never forget to buy the NeuroFlux Governor. When a BitNode
 > breaks, we are already in the next one. Start us, and watch.*
 
-Overmind plays [Bitburner](https://github.com/bitburner-official/bitburner-src) v3.0.1 by itself. It starts on a fresh
+Overmind plays [Bitburner](https://github.com/bitburner-official/bitburner-src) v3.0.2 by itself. It starts on a fresh
 save with 8 GB of home RAM, and from there it hacks, trades, joins factions, buys and installs augmentations, and breaks
 each BitNode, then picks the next one. A panel in the game (the Eye) shows what it is doing.
 
-Version 1.0.0. Made for Bitburner v3.0.1; other game versions may not work.
+Version 1.1.0. Made for Bitburner v3.0.2; other game versions may not work.
 
 ## Start on a new save
 

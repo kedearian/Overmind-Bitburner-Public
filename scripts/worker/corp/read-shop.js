@@ -7,17 +7,9 @@
 // researched: {division: {name: bool}}}; ok false + why on a throw.
 
 import { sendReply } from "/core/ports.js";
-import { errorText, valueOrIfMissing } from "/core/helpers.js";
+import { errorText, valueOrIfMissing, arrayOrEmpty } from "/core/helpers.js";
 
 const FROM = "worker:corp-read-shop";
-
-/** The list when it is an array, else an empty list. */
-function listOrEmpty(value) {
-  if (Array.isArray(value)) {
-    return value;
-  }
-  return [];
-}
 
 /** @param {NS} ns */
 export async function main(ns) {
@@ -32,9 +24,9 @@ export async function main(ns) {
     args = [];
   }
   try {
-    const upgradeNames = listOrEmpty(args[0]);
-    const unlockNames = listOrEmpty(args[1]);
-    const divisions = listOrEmpty(args[2]);
+    const upgradeNames = arrayOrEmpty(args[0]);
+    const unlockNames = arrayOrEmpty(args[1]);
+    const divisions = arrayOrEmpty(args[2]);
     const upgrades = {};
     for (const name of upgradeNames) {
       upgrades[name] = ns.corporation.getUpgradeLevel(name);
@@ -46,7 +38,7 @@ export async function main(ns) {
     const researched = {};
     for (const entry of divisions) {
       const division = String(entry[0]);
-      const names = listOrEmpty(entry[1]);
+      const names = arrayOrEmpty(entry[1]);
       const here = {};
       for (const name of names) {
         try {

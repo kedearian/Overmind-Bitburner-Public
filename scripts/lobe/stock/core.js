@@ -16,7 +16,7 @@ import { DEFAULTS } from "/lobe/stock-cfg.js";
 import { COMMISSION, TICK_SECONDS, BONUS_TICK_SECONDS, CYCLE_TICKS, pushWorth, realizedGain, callIfPresent, readSymbol, readBook, readMaxShares, positionsWorth, saleWorth, unrealizedGain, heldRows, cashRaisePlan, pushIntents, kindKey } from "/lobe/stock/book.js";
 import { decideTrades, newTradeMemory } from "/lobe/stock/trade.js";
 import { makeTrader } from "/plan/stock/trader.js";
-import { isFiniteNumber, numberOrZero, zeroIfFalsy } from "/core/helpers.js";
+import { isFiniteNumber, numberOrZero, zeroIfFalsy, objectOrEmptyIfFalsy } from "/core/helpers.js";
 
 // v3.0.1 symbols (data/os-stocks.txt), used when the order names none
 export const STOCK_SYMBOLS = ["ECP", "MGCP", "BLD", "CLRK", "OMTK", "FSIG", "KGI", "FLCM", "STM", "DCOMM", "HLS", "VITA", "ICRS", "UNV", "AERO", "OMN", "SLRS",
@@ -26,14 +26,6 @@ const SELL_KINDS = ["liquidate", "lastCall"]; // request kinds that sell the who
 
 function hasFunction(api, name) {
   return typeof api[name] === "function";
-}
-
-// the value, or {} when it is missing (null, undefined or another falsy value)
-function emptyObjectIfFalsy(value) {
-  if (value) {
-    return value;
-  }
-  return {};
 }
 
 function showToast(ns, text) {
@@ -121,7 +113,7 @@ export function syncStops(api, kit, ctx, book, want, cfg) {
   if (!hasFunction(api, "run")) {
     return;
   }
-  if (emptyObjectIfFalsy(want.node).canOrder !== true) {
+  if (objectOrEmptyIfFalsy(want.node).canOrder !== true) {
     return;
   }
   const kindOfSide = kindOf(ctx.lobeMemory);
@@ -339,7 +331,7 @@ export function traderTick(api, kit, ctx, tickInput) {
   const want = tickInput.want;
   const now = tickInput.now;
   const epoch = tickInput.tickEpoch;
-  const stockInfo = syms.map((sym) => emptyObjectIfFalsy(want.stocks)[sym]);
+  const stockInfo = syms.map((sym) => objectOrEmptyIfFalsy(want.stocks)[sym]);
   const infoComplete = stockInfo.every((info) => info && Array.isArray(info.mv) && Array.isArray(info.sharesPerMoveRange));
   if (!infoComplete || !syms.every((sym) => book.quotes[sym])) {
     return;
@@ -352,7 +344,7 @@ export function traderTick(api, kit, ctx, tickInput) {
   const first = !ctx.trader;
   if (first) {
     let canShort = false;
-    if (hasFunction(api, "buyShort") && emptyObjectIfFalsy(want.node).canShort === true) {
+    if (hasFunction(api, "buyShort") && objectOrEmptyIfFalsy(want.node).canShort === true) {
       canShort = true;
     }
     ctx.trader = makeTrader({ canShort, meta: stockInfo });
@@ -371,7 +363,7 @@ export function traderTick(api, kit, ctx, tickInput) {
       if (pushed.has(sym)) {
         return 0;
       }
-      return zeroIfFalsy(emptyObjectIfFalsy(positionBySym.get(sym))[field]);
+      return zeroIfFalsy(objectOrEmptyIfFalsy(positionBySym.get(sym))[field]);
     });
   }
   function shareCapOf(sym) {

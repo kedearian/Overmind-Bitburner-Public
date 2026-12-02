@@ -1669,9 +1669,7 @@ export async function main(ns) {
       kit.bye(`stop workers=${stopped} ${outcome}`);
       return;
     }
-    for (const job of kit.jobs) {
-      kit.done(job.id, false, "unknownCmd");
-    }
+    kit.refuseJobs();
     reviveBrain(
       ns,
       kit,
@@ -1679,7 +1677,7 @@ export async function main(ns) {
       Date.now(),
     );
     if (order) {
-      cfg = { ...DEFAULTS, ...valueOrIfFalsy(order.configuration, {}) };
+      cfg = kit.config(DEFAULTS);
     }
     const tickStart = Date.now();
     try {

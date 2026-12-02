@@ -677,7 +677,7 @@ export async function main(ns) {
   for (;;) {
     await kit.tick(cfg.passMs);
     const order = kit.order;
-    if (kit.stopping || (order && order.mode === "stop")) {
+    if (kit.stopAsked()) {
       let stopReason = "stop";
       if (kit.stopWhy) {
         stopReason = kit.stopWhy;
@@ -686,15 +686,9 @@ export async function main(ns) {
       return;
     }
     if (order) {
-      let orderCfg = {};
-      if (order.configuration) {
-        orderCfg = order.configuration;
-      }
-      cfg = { ...DEFAULTS, ...orderCfg };
+      cfg = kit.config(DEFAULTS);
     }
-    for (const job of kit.jobs) {
-      kit.done(job.id, false, "unknownCmd");
-    }
+    kit.refuseJobs();
     if (!order || order.mode === "wait") {
       continue;
     }

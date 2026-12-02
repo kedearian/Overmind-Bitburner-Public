@@ -98,16 +98,16 @@ export function farmThreadsAtFloor(charisma, floorMs, timeFactor = 1) {
 }
 
 /**
- * The factor every dark net authentication time carries (effects.ts:79-89): x0.8 with The B00ts of Perseus
- * (installed or queued: hasAugmentation counts the queue), x0.8 with SF15 above level 2, and x the intelligence
- * bonus at weight 0.25, which makes the call longer.
+ * The factor every dark net authentication time carries (effects.ts:79-91): x0.8 with The B00ts of Perseus
+ * (installed or queued: hasAugmentation counts the queue), x0.8 with SF15 at level 2 or more, and divided by the
+ * intelligence bonus at weight 0.25, which makes the call shorter.
  */
 export function authTimeFactor(hasBoots, sourceFile15Level, intelligence) {
-  let factor = intelligenceBonus(intelligence, 0.25);
+  let factor = 1 / intelligenceBonus(intelligence, 0.25);
   if (hasBoots) {
     factor = factor * 0.8;
   }
-  if (numberOrZero(sourceFile15Level) > 2) {
+  if (numberOrZero(sourceFile15Level) >= 2) {
     factor = factor * 0.8;
   }
   return factor;

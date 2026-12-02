@@ -14,7 +14,7 @@
 
 import { PORT, COMMAND_PORTS, REPORT_PORTS, BODY_VERSION, MAX_REPORT_BYTES, makeEnvelope, openEnvelope, drain, post, publish, peekOne, waitForWrite } from "/core/ports.js";
 import { makeLog, decisionLine } from "/core/log.js";
-import { numberOrZero, valueOrIfMissing } from "/core/helpers.js";
+import { numberOrZero, valueOrIfMissing, finiteNumberOr, objectOrEmptyIfFalsy } from "/core/helpers.js";
 
 const UP_EVERY_MS = 30000;
 const WORLD_STALE_MS = 30000;
@@ -38,14 +38,6 @@ export function lobeArgs(argv) {
     }
   }
   return out;
-}
-
-/** The number itself when it is a finite number, else 0. */
-function finiteOrZero(value) {
-  if (typeof value === "number" && Number.isFinite(value)) {
-    return value;
-  }
-  return 0;
 }
 
 /**
@@ -75,7 +67,7 @@ export function budgetState(memo, order, boot, seed = null, now = Date.now()) {
     }
     memo.key = key;
     if (keep && keep.key === key) {
-      memo.spent = Math.max(0, finiteOrZero(keep.spent));
+      memo.spent = Math.max(0, finiteNumberOr(keep.spent));
     }
     else {
       memo.spent = 0;
@@ -86,11 +78,11 @@ export function budgetState(memo, order, boot, seed = null, now = Date.now()) {
     }
   }
   if (ofCash) {
-    const halfLives = Math.max(0, now - finiteOrZero(memo.at)) / (60000 * SPEND_HALF_LIFE_MIN);
+    const halfLives = Math.max(0, now - finiteNumberOr(memo.at)) / (60000 * SPEND_HALF_LIFE_MIN);
     memo.spent *= 0.5 ** halfLives;
   }
   memo.at = now;
-  const budget = Math.max(0, finiteOrZero(order.budget) + fraction * memo.spent);
+  const budget = Math.max(0, finiteNumberOr(order.budget) + fraction * memo.spent);
   return { budget, left: Math.max(0, budget - memo.spent) };
 }
 
@@ -450,6 +442,30 @@ export function startLobe(ns, opts = {}) {
       return String(kit.order.mode);
     }
     return "wait";
+  };
+  /** True when the lobe must stop: the kit is stopping, or the order's mode is "stop". */
+  kit.stopAsked = () => {
+    if (kit.stopping) {
+      return true;
+    }
+    if (kit.order && kit.order.mode === "stop") {
+      return true;
+    }
+    return false;
+  };
+  /** Answer every queued job with unknownCmd. */
+  kit.refuseJobs = () => {
+    for (const job of kit.jobs) {
+      kit.done(job.id, false, "unknownCmd");
+    }
+  };
+  /** The defaults with the order's configuration on top (the defaults alone with no order or no configuration). */
+  kit.config = (defaults) => {
+    let orderConfig = {};
+    if (kit.order) {
+      orderConfig = objectOrEmptyIfFalsy(kit.order.configuration);
+    }
+    return { ...defaults, ...orderConfig };
   };
   /** Store the state; sends when due (changed and >= reportMs, or >= 2 x reportMs). */
   kit.report = (state, extra = {}) => {

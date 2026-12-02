@@ -10,10 +10,10 @@ import {
   DAEDALUS, CASINO_CAP, bankHeldFor4S, stanekAction, systemsOf, bitNodeFacts, installedCount, daedalusAugsNeeded,
   lobeState, isSleeveHoldNode, fourSCost, hoursLeft, nodeHours, paceHours, dividendUnread,
 } from "/brain/steps.js";
-import { LAB_AUGS, LAB_TABLE, currentLabName } from "/plan/dnet/data.js";
+import { LAB_AUGS, LAB_TABLE, THREAD_AUG, currentLabName } from "/plan/dnet/data.js";
 import { LOCATIONS, INFIL_DEFAULTS as INFIL, FARE_FLOAT, rawDifficulty, overCap, statSum } from "/plan/infil/targets.js";
 import { COMMISSION } from "/plan/stock/no4s.js";
-import { fieldIfTruthy, numberOrZero } from "/core/helpers.js";
+import { fieldIfTruthy, numberOrZero, fieldOfOrEmpty } from "/core/helpers.js";
 
 const INSTALL_GAIN = 1.2; // the batch gain at which an install goes
 // LEVEL and COUNT start lower. LEVEL: after The Red Pill the batch is NeuroFlux only, bought with cash.
@@ -36,15 +36,6 @@ const DAEDALUS_MONEY = 100e9; // GAME: the Daedalus invite holds $100b
 export const BRIBE_PER_REP = 1e9; // GAME: corp bribeAmountPerReputation
 const WANTED_X = ["hacking", "hacking_exp", "faction_rep", "hacking_money"]; // the factions route's wanted stats
 const NFG_SELLERS_NOT = ["Shadows of Anarchy", "Bladeburners", "Church of the Machine God"]; // GAME: NeuroFlux row filter
-
-/** object[key], an empty object read in place of a falsy object. */
-function fieldOfOrEmpty(object, key) {
-  if (!object) {
-    const empty = {};
-    return empty[key];
-  }
-  return object[key];
-}
 
 function factionRows(world) {
   let factions = fieldIfTruthy(world, "factions");
@@ -1106,7 +1097,7 @@ export function augBatch(world, step, table, bank = bankTotal(world), only = nul
       Infinity,
       levels,
     );
-    // the free names last: a queued $0 aug lifts every later price x1.9 (GAME AugmentationHelpers.ts:32-36)
+    // the free names last: a queued $0 aug lifts every later price x1.9 (GAME AugmentationHelpers.ts:46-51)
     for (const name of gifts) {
       buyOne(name);
     }
@@ -1212,8 +1203,9 @@ function saleBankOf(world) {
   return cashOf(world) + numberOrZero(fieldOfOrEmpty(supply.money, "liquidation"));
 }
 
+/** The queued augs that raise the price step (GAME AugmentationHelpers.ts:46-51): SoA and maze augs do not. */
 function queuedK(world) {
-  return queuedNames(world).filter((name) => !isSoa(name)).length;
+  return queuedNames(world).filter((name) => !isSoa(name) && !LAB_AUGS.includes(name) && name !== THREAD_AUG).length;
 }
 
 /** NeuroFlux levels with the rest of the cash: level = installed + queued + bought, rep from the best seller.

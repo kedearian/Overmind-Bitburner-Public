@@ -12,38 +12,13 @@
 
 import { PORT, peekAtVersion, postOrKeep } from "/core/ports.js";
 import { makeLog } from "/core/log.js";
-import { AGENT_SCRIPTS, AGENT_FILES, STAND_FILE, WIRE_VERSION, findBody, shouldRetire, stampOf } from "/plan/dnet/book.js";
+import { AGENT_SCRIPTS, AGENT_FILES, STAND_FILE, WIRE_VERSION, findBody, shouldRetire, stampOf, nonZeroNumberOr, valueOrIfFalsy, viewStamp } from "/plan/dnet/book.js";
 import { MODEL, threadCap } from "/plan/dnet/solve.js";
 import { AGENT_DEFAULTS, claimedByOther, knownPassword, pickCrackTargets, promoteRows, promoteThreadsHere, walkThreads, dronesOn, freePlan, isPushPad, pickPush, isPadRow, FREE_STAND_GB, LAUNCH_COUNT_MS } from "/plan/dnet/policy.js";
 import { crackServer, markHeld, openWithKnownPassword, resumeSession, harvestLog } from "/plan/dnet/crack.js";
 
 // Agent row cadence: ~250 hosts' rows against the 50-slot DNET_FIND (Settings.ts:41); agentStaleMs 90 s outlives two misses
 const NOTE_MS = 30000;
-
-/** Number(value), or the fallback when that is 0 or NaN. */
-function numberOrIfFalsy(value, fallback) {
-  const result = Number(value);
-  if (result) {
-    return result;
-  }
-  return fallback;
-}
-
-/** The value, or the fallback when the value is falsy. */
-function valueOrIfFalsy(value, fallback) {
-  if (value) {
-    return value;
-  }
-  return fallback;
-}
-
-/** The view's stamp, or the empty view itself. */
-function viewStamp(view) {
-  if (view) {
-    return view.stamp;
-  }
-  return view;
-}
 
 /** Post a find; password/clue/held finds that miss wait in the outbox for the next pass. */
 function sendFind(ns, scout, find, keep) {
@@ -186,7 +161,7 @@ export async function main(ns) {
       scout.notedAt = Date.now();
       postAgentRow(false);
     }
-    await ns.sleep(Math.max(1000, numberOrIfFalsy(config.agentPassMs, 5000)));
+    await ns.sleep(Math.max(1000, nonZeroNumberOr(config.agentPassMs, 5000)));
   }
 }
 
@@ -264,7 +239,7 @@ async function onePass(ns, scout, view, config) {
   const neighbors = valueOrIfFalsy(ns.dnet.probe(), []);
   let charisma = 0;
   if (view) {
-    charisma = numberOrIfFalsy(view.charisma, 0);
+    charisma = nonZeroNumberOr(view.charisma, 0);
   }
   // the net writes its log every logTrafficInterval s; reading faster buys nothing.
   // Claimed: a read REMOVES the lines another scout's crack may be waiting on.
@@ -272,7 +247,7 @@ async function onePass(ns, scout, view, config) {
   // the agent row carries this host's row (the Eye's dig line)
   if (hostDetails) {
     scout.depth = Number(hostDetails.depth);
-    scout.blocked = numberOrIfFalsy(hostDetails.blockedRam, 0);
+    scout.blocked = nonZeroNumberOr(hostDetails.blockedRam, 0);
   } else {
     scout.depth = null;
     scout.blocked = null;
@@ -288,7 +263,7 @@ async function onePass(ns, scout, view, config) {
   if (hostDetails) {
     trafficValue = hostDetails.logTrafficInterval;
   }
-  const trafficInterval = numberOrIfFalsy(trafficValue, 30);
+  const trafficInterval = nonZeroNumberOr(trafficValue, 30);
   const harvestEveryMs = Math.max(20000, trafficInterval * 4000);
   if (Date.now() - scout.logsAt > harvestEveryMs) {
     const claimed = claim(
@@ -341,7 +316,7 @@ async function onePass(ns, scout, view, config) {
   for (const neighbor of targets) {
     // the labyrinth has no password to crack: it is walked, from here (direct link)
     if (neighbor.details.modelId === MODEL.LABYRINTH && neighbor.known === undefined) {
-      const charismaNeeded = numberOrIfFalsy(neighbor.details.requiredCharismaSkill, 0);
+      const charismaNeeded = nonZeroNumberOr(neighbor.details.requiredCharismaSkill, 0);
       if (charisma > 0 && charisma < charismaNeeded) {
         scout.note = `${neighbor.name} cha=${Math.round(charisma)} need=${charismaNeeded}`;
         continue;
@@ -656,7 +631,7 @@ function settle(ns, scout, view, neighbor, config) {
     }
     let nearLab = false;
     if (labRow !== null) {
-      nearLab = numberOrIfFalsy(neighborDepth, 0) >= labRow - 1;
+      nearLab = nonZeroNumberOr(neighborDepth, 0) >= labRow - 1;
     }
     // the row under an air gap is the push pad: its scout takes a thread per 64 GB of host, so the push drone (5.6 GB a thread)
     // gets the rest; one crack in eight runs slower
@@ -802,7 +777,7 @@ function promoteHere(ns, scout, view, config) {
   if (threads < 1) {
     return;
   }
-  const gen = numberOrIfFalsy(promoteOrder.gen, 0);
+  const gen = nonZeroNumberOr(promoteOrder.gen, 0);
   const pid = ns.exec(
     AGENT_SCRIPTS.promote,
     scout.host,
@@ -878,7 +853,7 @@ function walkerFor(ns, scout, view, lab, config, targets) {
     if (lootRow) {
       lootThreadsValue = lootRow.threads;
     }
-    lootHeld = Math.max(1, numberOrIfFalsy(lootThreadsValue, 1)) * ns.getScriptRam(AGENT_SCRIPTS.loot, scout.host);
+    lootHeld = Math.max(1, nonZeroNumberOr(lootThreadsValue, 1)) * ns.getScriptRam(AGENT_SCRIPTS.loot, scout.host);
   }
   const freeing = freeHere(ns, scout.host, targets).size > 0; // their rows may lag a pass: at least one thread counts
   let freeHeld = 0;
@@ -886,7 +861,7 @@ function walkerFor(ns, scout, view, lab, config, targets) {
     let freeThreads = 0;
     for (const agentRow of rowsHere) {
       if (agentRow.role === "free") {
-        freeThreads = freeThreads + numberOrIfFalsy(agentRow.threads, 0);
+        freeThreads = freeThreads + nonZeroNumberOr(agentRow.threads, 0);
       }
     }
     freeHeld = Math.max(1, freeThreads) * ns.getScriptRam(AGENT_SCRIPTS.free, scout.host);
@@ -930,7 +905,7 @@ function linkFirst(ns, scout, view, roomHere, looting, config) {
   if (view && view.links) {
     lastLink = view.links[scout.host];
   }
-  if (lastLink && lastLink.on === false && Date.now() - numberOrIfFalsy(lastLink.at, 0) < config.linkRetryMs) {
+  if (lastLink && lastLink.on === false && Date.now() - nonZeroNumberOr(lastLink.at, 0) < config.linkRetryMs) {
     return "skip";
   }
   if (linked.length >= valueOrIfFalsy(ns.dnet.getStasisLinkLimit(), 1)) {

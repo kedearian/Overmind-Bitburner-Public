@@ -20,18 +20,10 @@ import { HANDLERS as PROBE_HANDLERS } from "/plan/dnet/solve-probe.js";
 import { HANDLERS as PLACE_HANDLERS } from "/plan/dnet/solve-place.js";
 import { HANDLERS as NUMBER_HANDLERS } from "/plan/dnet/solve-number.js";
 import { HANDLERS as HILL_HANDLERS } from "/plan/dnet/solve-hill.js";
+import { nonZeroNumberOr } from "/plan/dnet/book.js";
 
 export { MODEL, RESPONSE_CODE, alphabetFor };
 export { parseLogLines, parseClue, matchAnswers, attackEstimate, authTimeMs, shouldSkipHeld, threadCap };
-
-/** The value as a number, or the fallback when that number is 0 or NaN. */
-function nonZeroNumberOr(value, fallback) {
-  const converted = Number(value);
-  if (converted) {
-    return converted;
-  }
-  return fallback;
-}
 
 /** The value as text, or the fallback when the value is empty. */
 function textOrIfFalsy(value, fallback) {

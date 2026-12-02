@@ -7,27 +7,10 @@
 // Gotchas: promoteStock works only from a dark net server; nothing ever needs to kill this.
 
 import { PORT, peekAtVersion, post } from "/core/ports.js";
-import { AGENT_FILES, WIRE_VERSION, findBody, shouldRetire, stampOf } from "/plan/dnet/book.js";
+import { AGENT_FILES, WIRE_VERSION, shouldRetire, stampOf, nonZeroNumberOr, viewStamp, agentRowFind } from "/plan/dnet/book.js";
 
 const MAX_FAILURES = 3;
 const NOTE_MS = 30000; // agent row cadence: the 50-slot DNET_FIND (Settings.ts:41); agentStaleMs 90 s outlives two
-
-/** Number(value), or the fallback when that is 0 or NaN. */
-function numberOrIfFalsy(value, fallback) {
-  const result = Number(value);
-  if (result) {
-    return result;
-  }
-  return fallback;
-}
-
-/** The view's stamp, or the empty view itself. */
-function viewStamp(view) {
-  if (view) {
-    return view.stamp;
-  }
-  return view;
-}
 
 /** Why a promote drone stops for this view, or "" to go on. Pure. */
 export function promoteStopReason(view, sym, gen) {
@@ -41,7 +24,7 @@ export function promoteStopReason(view, sym, gen) {
   if (promoteOrder.stockSymbol !== sym) {
     return `sym=${promoteOrder.stockSymbol}`;
   }
-  const orderGen = numberOrIfFalsy(promoteOrder.gen, 0);
+  const orderGen = nonZeroNumberOr(promoteOrder.gen, 0);
   if (orderGen !== gen) {
     return `gen=${orderGen}`;
   }
@@ -56,7 +39,7 @@ export async function main(ns) {
     symArg = "";
   }
   const sym = String(symArg);
-  const gen = numberOrIfFalsy(ns.args[1], 0);
+  const gen = nonZeroNumberOr(ns.args[1], 0);
   const thisScript = ns.self();
   const host = thisScript.server;
   const key = `${host}#promote${thisScript.pid}`;
@@ -73,16 +56,7 @@ export async function main(ns) {
 
   // gone: the lobe drops the row at once, so these threads stop counting against promoteRamShare
   function postRow(gone) {
-    const rowData = { ...row };
-    if (gone) {
-      rowData.gone = true;
-    }
-    const find = findBody(
-      "agent",
-      host,
-      key,
-      rowData,
-    );
+    const find = agentRowFind(host, key, row, gone);
     return post(ns, PORT["DNET_FIND"], find);
   }
 

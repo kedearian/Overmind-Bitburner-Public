@@ -10,17 +10,9 @@
 // Args: jobId json {what: [...], names?: [...]}. done.data {result: {}, readings}.
 
 import { sendDone, oneWord } from "/core/ports.js";
-import { messageOrError as errorMessage } from "/core/helpers.js";
+import { messageOrError as errorMessage, valueOrIfFalsy } from "/core/helpers.js";
 
 const WHO = "drone:sing-read";
-
-/** The value itself, or null when it is empty (undefined, null, "", 0, NaN or false). */
-function valueOrNullIfFalsy(value) {
-  if (value) {
-    return value;
-  }
-  return null;
-}
 
 /** @param {NS} ns */
 export async function main(ns) {
@@ -86,14 +78,14 @@ export async function main(ns) {
       const currentWork = singApi.getCurrentWork();
       if (currentWork) {
         const type = String(currentWork.type);
-        const faction = valueOrNullIfFalsy(currentWork.factionName);
-        const company = valueOrNullIfFalsy(currentWork.companyName);
-        const crime = valueOrNullIfFalsy(currentWork.crimeType);
-        const augmentation = valueOrNullIfFalsy(currentWork.augmentation);
-        const target = valueOrNullIfFalsy(currentWork.classType);
-        const venue = valueOrNullIfFalsy(currentWork.location);
+        const faction = valueOrIfFalsy(currentWork.factionName, null);
+        const company = valueOrIfFalsy(currentWork.companyName, null);
+        const crime = valueOrIfFalsy(currentWork.crimeType, null);
+        const augmentation = valueOrIfFalsy(currentWork.augmentation, null);
+        const target = valueOrIfFalsy(currentWork.classType, null);
+        const venue = valueOrIfFalsy(currentWork.location, null);
         const focused = singApi.isFocused() === true;
-        const workType = valueOrNullIfFalsy(currentWork.factionWorkType); // hacking | field | security
+        const workType = valueOrIfFalsy(currentWork.factionWorkType, null); // hacking | field | security
         let cycles = Number(currentWork.cyclesWorked); // a graft's time left (core/formulas.js graftLeftS)
         if (!cycles) {
           cycles = 0;

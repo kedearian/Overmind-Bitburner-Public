@@ -5,7 +5,7 @@
 // Gotchas: pure, 0 GB. No identifier here is an ns leaf (research, bribe, share, hack...):
 // the actions are `study` and `sway`, and the workers translate them.
 
-import { fieldIfTruthy as fieldOf, numberOrIfFalsy, objectOrEmptyIfFalsy } from "/core/helpers.js";
+import { fieldIfTruthy as fieldOf, numberOrIfFalsy, objectOrEmptyIfFalsy, listOrEmptyIfFalsy } from "/core/helpers.js";
 
 // --- Names ---------------------------------------------------------------------------
 
@@ -97,14 +97,6 @@ export const SELL_MAX = "MAX";
 export const SELL_MARKET_PRICE = "MP";
 
 // --- Small helpers -----------------------------------------------------------------------
-
-/** The value, or an empty list when it is missing. */
-function listOrEmptyIfFalsy(value) {
-  if (value) {
-    return value;
-  }
-  return [];
-}
 
 /** Money in words: past a trillion the game's q/Q differ only by case, words can't be misread. */
 export function moneyInWords(amount) {

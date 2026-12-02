@@ -4,15 +4,13 @@
 // Everything here scales per thread.
 // Exec args: none (the scout starts it with every thread that fits). Finds: cache {file,
 // message} (stock gifts too: the lobe parses them, no PORT_STOCK), clue {passwordByHost, loose, chars},
-// agent rows. Maze cache opens only when cacheHoldReason says "" (view.openMazeCaches);
-// phishing only with a view. STORM_SEED.exe stays where it lies: it wipes the net.
+// agent rows. Phishing only with a view. STORM_SEED.exe stays where it lies: it wipes the net.
 // Gotchas: stands down (exits) when the scout here writes STAND_FILE; exits to come back
 // fatter when the room would double its threads. No view = no phishing, never retire.
 
 import { PORT, peekAtVersion, postOrKeep } from "/core/ports.js";
 import { makeLog } from "/core/log.js";
-import { AGENT_FILES, STAND_FILE, WIRE_VERSION, findBody, shouldRetire, stampOf } from "/plan/dnet/book.js";
-import { cacheHoldReason } from "/plan/dnet/data.js";
+import { AGENT_FILES, STAND_FILE, WIRE_VERSION, findBody, shouldRetire, stampOf, nonZeroNumberOr, valueOrIfFalsy, viewStamp } from "/plan/dnet/book.js";
 import { parseClue, threadCap } from "/plan/dnet/solve-read.js";
 
 // no-view fallback, as policy.js AGENT_DEF
@@ -24,31 +22,6 @@ const DEFAULT_CONFIG = {
 };
 const GROW_AFTER_MS = 60000; // a looter on a server still being filled must not bail at once
 const NOTE_MS = 30000; // agent row cadence (DNET_FIND holds 50 slots, Settings.ts:41)
-
-/** Number(value), or the fallback when that is 0 or NaN. */
-function numberOrIfFalsy(value, fallback) {
-  const result = Number(value);
-  if (result) {
-    return result;
-  }
-  return fallback;
-}
-
-/** The value, or the fallback when the value is falsy. */
-function valueOrIfFalsy(value, fallback) {
-  if (value) {
-    return value;
-  }
-  return fallback;
-}
-
-/** The view's stamp, or the empty view itself. */
-function viewStamp(view) {
-  if (view) {
-    return view.stamp;
-  }
-  return view;
-}
 
 /** A find goes now or waits in the outbox (keep) for the next pass; agent rows just drop. */
 function sendFind(ns, outbox, find, keep) {
@@ -77,7 +50,6 @@ export async function main(ns) {
     clues: 0,
     phished: 0,
     act: "start",
-    hold: "",
     outbox: [],
     done: new Set(),
   };
@@ -99,12 +71,7 @@ export async function main(ns) {
       // sweep the caches on the way out: a push pad stands for minutes while cleared blocks drop caches here, and no
       // looter would come back for them
       try {
-        openCaches(
-          ns,
-          lootState,
-          view,
-          log,
-        );
+        openCaches(ns, lootState, log);
       } catch {
         // the next looter here sweeps
       }
@@ -147,7 +114,6 @@ export async function main(ns) {
       caches: lootState.caches,
       clues: lootState.clues,
       phished: lootState.phished,
-      hold: lootState.hold,
     };
     const find = findBody(
       "agent",
@@ -168,7 +134,7 @@ export async function main(ns) {
 function roomToGrow(ns, host, threads, config) {
   let ramPerThread = 0;
   try {
-    ramPerThread = numberOrIfFalsy(ns.self().ramUsage, 0);
+    ramPerThread = nonZeroNumberOr(ns.self().ramUsage, 0);
   } catch {
     ramPerThread = 0;
   }
@@ -188,22 +154,17 @@ function roomToGrow(ns, host, threads, config) {
 }
 
 /**
- * One sweep, then one phish. Caches open first (a released maze cache opens within one phish;
- * the free drones' cleared blocks drop new ones), then clues. Phishing never runs out, so it goes
+ * One sweep, then one phish. Caches open first (the free drones' cleared blocks drop new ones),
+ * then clues. Phishing never runs out, so it goes
  * last and paces the loop (~10 s at low charisma).
  */
 export async function lootSweep(ns, lootState, view, config, log) {
-  openCaches(
-    ns,
-    lootState,
-    view,
-    log,
-  );
+  openCaches(ns, lootState, log);
   readClues(ns, lootState);
   if (!view) {
     lootState.act = "idle";
     log.decide("phish", "off", { view: "none" });
-    await ns.sleep(Math.max(1000, numberOrIfFalsy(config.agentPassMs, 5000)));
+    await ns.sleep(Math.max(1000, nonZeroNumberOr(config.agentPassMs, 5000)));
     return;
   }
   log.decide("phish", "on", { threads: lootState.threads });
@@ -218,21 +179,9 @@ export async function lootSweep(ns, lootState, view, config, log) {
   }
 }
 
-// Every cache here, bar a maze cache cacheHoldReason keeps shut (its aug would queue now and
-// raise every later aug price 1.9x). Each opened one is a find; the lobe reads the message.
-function openCaches(ns, lootState, view, log) {
-  lootState.hold = "";
-  let openMazeCaches = false;
-  if (view) {
-    openMazeCaches = view.openMazeCaches;
-  }
+// Every cache here. Each opened one is a find; the lobe reads the message.
+function openCaches(ns, lootState, log) {
   for (const file of ns.ls(lootState.host, ".cache")) {
-    const holdReason = cacheHoldReason(file, openMazeCaches);
-    if (holdReason) {
-      lootState.hold = holdReason;
-      log.decide(`cache:${file}`, "hold", { why: holdReason });
-      continue;
-    }
     lootState.act = "opening";
     let cacheResult = null;
     try {

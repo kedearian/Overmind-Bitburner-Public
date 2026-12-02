@@ -358,15 +358,9 @@ export async function main(ns) {
     if (kit.stopping) {
       break;
     }
-    for (const job of kit.jobs) {
-      kit.done(job.id, false, "unknownCmd");
-    }
+    kit.refuseJobs();
     const order = kit.order;
-    let orderConfig = {};
-    if (order && order.configuration) {
-      orderConfig = order.configuration;
-    }
-    config = { ...DEFAULTS, ...orderConfig };
+    config = kit.config(DEFAULTS);
     const requests = requestsByKind(order);
     try {
       if (!state.restored && order && kit.world) {
@@ -844,8 +838,6 @@ function pass(ns, kit, state, book, config, bumpGeneration, requests) {
     // rule: off the maze route no scout starts a walker or a stasis link
     configuration: { ...config, labyrinth: Boolean(requests.maze) },
     promote: promoteOrder,
-    // rule: a maze cache queues its aug at once and lifts every later aug price 1.9x, so it opens only on the maze route
-    openMazeCaches: Boolean(requests.maze),
     dig,
     push: state.push,
   };

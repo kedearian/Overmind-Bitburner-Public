@@ -8,7 +8,7 @@
 // Slot x STAGGER_MS on start spreads the rows, one every 75 ms at any process count, so DNET_FIND (50 slots) gets no burst.
 
 import { PORT, peekOne, post } from "/core/ports.js";
-import { WIRE_VERSION, findBody } from "/plan/dnet/book.js";
+import { WIRE_VERSION, findBody, nonZeroNumberOr } from "/plan/dnet/book.js";
 import { dnetFarmExpPerCall } from "/plan/dnet/data.js";
 
 const DARKWEB = "darkweb";
@@ -16,15 +16,6 @@ const GEN_MS = 5000; // generation check: a new shape waits at most this long fo
 const NOTE_MS = 30000; // agent row cadence: 128 farm rows a 30 s window, under DNET_FIND's 50 a second; agentStaleMs 90 s keeps them
 const STAGGER_MS = 75; // 128 slots start over 9.6 s: 13 rows a second, as 64 slots gave
 const ERROR_WAIT_MS = 1000; // a throwing call must not spin the loop
-
-/** Number(value), or the fallback when that is 0 or NaN. */
-function numberOrIfFalsy(value, fallback) {
-  const result = Number(value);
-  if (result) {
-    return result;
-  }
-  return fallback;
-}
 
 /** The generation on DNET_GEN, or null (lobe away or a foreign body: keep farming). */
 export function readLiveGeneration(body) {
@@ -46,14 +37,14 @@ export function readLiveGeneration(body) {
 /** @param {NS} ns */
 export async function main(ns) {
   ns.disableLog("ALL");
-  const gen = numberOrIfFalsy(ns.args[0], 0);
-  const slot = numberOrIfFalsy(ns.args[1], 0);
+  const gen = nonZeroNumberOr(ns.args[0], 0);
+  const slot = nonZeroNumberOr(ns.args[1], 0);
   const thisScript = ns.self();
   if (thisScript.server !== "home") {
     ns.print(`[dnet-farm] chose exit because host=${thisScript.server} need=home`);
     return;
   }
-  const threads = Math.max(1, numberOrIfFalsy(thisScript.threads, 1));
+  const threads = Math.max(1, nonZeroNumberOr(thisScript.threads, 1));
   const key = `home#farm${thisScript.pid}`;
 
   function postRow(extra) {
@@ -121,7 +112,7 @@ export async function main(ns) {
     const mazeView = peekOne(ns, PORT["DNET_MAZE"]);
     let charisma = 0;
     if (mazeView && mazeView.formatVersion === WIRE_VERSION) {
-      charisma = numberOrIfFalsy(mazeView.charisma, 0);
+      charisma = nonZeroNumberOr(mazeView.charisma, 0);
     }
     const seconds = Math.max(0.001, (now - tally.from) / 1000);
     let msPerCall = 0;

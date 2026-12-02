@@ -793,15 +793,9 @@ export async function main(ns) {
       return;
     }
     if (order) {
-      let orderConfig = order.configuration;
-      if (!orderConfig) {
-        orderConfig = {};
-      }
-      config = { ...DEFAULTS, ...orderConfig };
+      config = kit.config(DEFAULTS);
     }
-    for (const job of kit.jobs) {
-      kit.done(job.id, false, "unknownCmd");
-    }
+    kit.refuseJobs();
     if (!order) {
       continue;
     }

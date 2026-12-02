@@ -8,6 +8,7 @@
 import { bitNodeMults, sourceFileLevels } from "/core/formulas.js";
 import { PORT_OPENERS } from "/core/names.js";
 import { lobesView } from "/brain/lobes.js";
+import { valueOrIfMissing } from "/core/helpers.js";
 
 export const BITNODES_FILE = "data/os-bitnodes.txt";
 const CASINO_TRIES = 3; // a casino job that failed this often this install is off till the next (its hold frees the cash)
@@ -400,14 +401,6 @@ function wseGiftOf(reports) {
   return dnetReport.state.caches.market.includes("wse");
 }
 
-/** A value, or null when it is null or undefined. */
-function valueOrNullIfMissing(value) {
-  if (value === null || value === undefined) {
-    return null;
-  }
-  return value;
-}
-
 /**
  * readWorld(ns, S, now) -> world. S holds what the index and the inbox know:
  * {lobeTable, bitnodes, played, factions, queued, feats.homeCores, backdoors}.
@@ -543,8 +536,8 @@ export function readWorld(ns, brainState, now) {
   const factions = withMembership(brainState.factions, joinedFactions);
   const net = {
     hosts,
-    homeGb: valueOrNullIfMissing(home.maxGb),
-    homeUsedGb: valueOrNullIfMissing(home.usedGb),
+    homeGb: valueOrIfMissing(home.maxGb, null),
+    homeUsedGb: valueOrIfMissing(home.usedGb, null),
     homeCores: homeCoresOf(brainState),
     programs,
     tor: tryOr(() => ns.hasTorRouter(), null), // read live: darkweb is the Navigator, not TOR

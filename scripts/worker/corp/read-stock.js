@@ -8,17 +8,9 @@
 // productionCost, productionAmount, desiredSellPrice}}}}}; ok false + why on a throw.
 
 import { sendReply } from "/core/ports.js";
-import { errorText, valueOrIfMissing } from "/core/helpers.js";
+import { errorText, valueOrIfMissing, arrayOrEmpty } from "/core/helpers.js";
 
 const FROM = "worker:corp-read-stock";
-
-/** The list when it is an array, else an empty list. */
-function listOrEmpty(value) {
-  if (Array.isArray(value)) {
-    return value;
-  }
-  return [];
-}
 
 /** @param {NS} ns */
 export async function main(ns) {
@@ -31,11 +23,11 @@ export async function main(ns) {
   }
   try {
     const out = {};
-    for (const entry of listOrEmpty(args)) {
+    for (const entry of arrayOrEmpty(args)) {
       const division = String(entry[0]);
-      const cities = listOrEmpty(entry[1]);
-      const names = listOrEmpty(entry[2]);
-      const productNames = listOrEmpty(entry[3]);
+      const cities = arrayOrEmpty(entry[1]);
+      const names = arrayOrEmpty(entry[2]);
+      const productNames = arrayOrEmpty(entry[3]);
       let mainCity = entry[4];
       if (!mainCity) {
         mainCity = cities[0];
