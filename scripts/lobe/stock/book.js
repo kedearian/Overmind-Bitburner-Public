@@ -55,7 +55,7 @@ function noMeasure(why) {
  * forecast, else "forecast unread"; a window of no minutes has no rate and reads inside the walk.
  * why "" = measured, the move is beyond the walk; else the named reason it is not. fOf(sym) -> the forecast now, null unread.
  * No second-order figure exists to read (the game shows the forecast, never otlkMagForecast), so nothing sizes by one.
- * the window only grows (a push that stopped working reads measured until the walk catches up); age it if that bites
+ * The window only grows (a push that stopped working reads measured until the walk catches up); age it if that bites
  */
 export function measurePush(intent, live, forecastOf, symbols, pushed, now) {
   if (!(live > 0)) {

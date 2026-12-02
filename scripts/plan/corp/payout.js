@@ -29,7 +29,7 @@ export function cycleDividendAt(profit, rate, owned, total, tau) {
   return 0;
 }
 
-// a reading over x1e4/h is a young corp's ramp, not hours of compounding; past ~1e71 exp() would overflow to the top rate. overflows again past ~100 h left
+// a reading over x1e4/h is a young corp's ramp, not hours of compounding; past ~1e71 exp() would overflow to the top rate. It overflows again past ~100 h left
 export const MAX_GROWTH_PER_HOUR = 1e4;
 
 /**

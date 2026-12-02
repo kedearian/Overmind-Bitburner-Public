@@ -192,6 +192,13 @@ export function findByText(doc, text) {
   if (!found) {
     return null;
   }
+  // a node inside the match with the same text is the deeper one: a sidebar li holds its button with the same label
+  const foundText = flattenSpaces(found.textContent).toLowerCase();
+  for (const candidate of candidates) {
+    if (candidate.gameNode !== found && candidate.flat === foundText && found.contains(candidate.gameNode)) {
+      found = candidate.gameNode;
+    }
+  }
   const clickable = found.closest("button, [role='button'], a, li");
   if (clickable) {
     return clickable;

@@ -89,7 +89,7 @@ export function worthLift(lift, weights) {
   return Math.pow(rating, 1.325) * Math.pow(lifted(STATS.quality) / plain(STATS.quality), 0.65);
 }
 
-// the first product develops 0.6-0.7 min slower on this split than on a speed-only one; a speed split for the
+// The first product develops 0.6-0.7 min slower on this split than on a speed-only one; a speed split for the
 // first product only is the upgrade if the dev lines show it matters
 /** The best split for `n` seats as {Operations, Engineer, Business, Management, Research & Development}, cached. */
 export function bestMainSplit(seatCount, weights) {

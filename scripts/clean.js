@@ -1,7 +1,7 @@
 // clean.js: stop every script and delete every Overmind file, on home and every server ns.scan reaches, so
 // the next pull.js starts from nothing. pull.js and clean.js stay. Other files stay.
 // Usage: run clean.js, then run pull.js, then run os-brain.js
-// dark net servers are not in ns.scan, so scripts there keep running until the next install.
+// Dark net servers are not in ns.scan, so scripts there keep running until the next install.
 
 /** The folders that hold only our files. */
 const OUR_FOLDERS = ["brain", "core", "data", "drone", "lobe", "plan", "state", "worker"];

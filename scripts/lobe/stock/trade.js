@@ -327,7 +327,7 @@ export function decideTrades(input) {
   // wobble: the push rides the trend. On the only earner it pushes long (a grow wave moves the whole money pool to the
   // 1 point/min cap, and a small edge is noise against it) unless the edge is under -pushShortEdge. A turn closes the
   // held side; the new side opens next tick on the proceeds
-  // no hysteresis at -pushShortEdge; add a band if the side chatters there
+  // No hysteresis at -pushShortEdge; add a band if the side chatters there
   if (pushIntent && canShort && input.canOpen) {
     const edge = trendEdge(pushIntent.stockSymbol);
     const turnOptions = { pinLong: onlyEarner, flipEdge: config.flipEdge, shortEdge: config.pushShortEdge };
