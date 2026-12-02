@@ -239,7 +239,7 @@ function dividendSection(ctx) {
 }
 
 /**
- * A granted bribe (corp money, $1b a point, Actions.ts:633-675): the brain priced it in hours
+ * A granted bribe (corp money, $1b a point, Actions.ts:612-654): the brain priced it in hours
  * (bribeRequest), the lobe granted it from funds over the reserve (answers.js). It goes before the allocator, so the
  * bribe on the clock's critical path is paid first, and takes no more than this pass's budget left.
  */

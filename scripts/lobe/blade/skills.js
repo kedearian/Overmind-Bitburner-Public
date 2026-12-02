@@ -55,7 +55,7 @@ export function skillRows(table, levels, costMult = 1) {
   });
 }
 
-/** The best contract's money a second at no Contract Money level (Bladeburner.ts:938: base x rewardFac^(level-1), on a success). */
+/** The best contract's money a second at no Contract Money level (Bladeburner.ts:936: base x rewardFac^(level-1), on a success). */
 function contractMoneyPerS(st) {
   const base = numberOr(st.table.constants.ContractBaseMoneyGain, 0);
   let best = 0;

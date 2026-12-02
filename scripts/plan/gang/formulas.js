@@ -7,7 +7,7 @@ import { numberOrZero } from "/core/helpers.js";
 /** The six member stats, in the game's order and short names. */
 export const MEMBER_STATS = ["hack", "str", "def", "dex", "agi", "cha"];
 
-/** GangConstants at v3.0.1 (Gang/data/Constants.ts, Gang.ts:316-323). */
+/** GangConstants at v3.0.2 (Gang/data/Constants.ts, Gang.ts:321-328). */
 export const MAX_MEMBERS = 12;
 export const FREE_MEMBERS = 3;
 export const RECRUIT_BASE = 5;
@@ -60,7 +60,7 @@ export function cleanTaskFor(isHacking, taskNames = []) {
   return TASK_VIGILANTE;
 }
 
-/** A task's stat weight for a member: the sum the respect, wanted and money gains start from (formulas.ts:17-23). */
+/** A task's stat weight for a member: the sum the respect, wanted and money gains start from (formulas.ts:18-24). */
 export function statWeightOf(member, task) {
   let weight = 0;
   for (const stat of MEMBER_STATS) {

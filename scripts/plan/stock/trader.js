@@ -10,7 +10,7 @@
 // Tested trade for trade against a simulator, both sources (tools/test-stock-replay.mjs).
 
 const CYCLE_TICKS = 75; // ticks between market cycles (GAME StockMarket/data/Constants.ts TicksPerCycle)
-const SIDE_KEEP = 0.1; // a cycle flips 45% of the stocks: 2q - 1 shrinks to 1 - 2 x 0.45 (GAME StockMarket.ts:219-232)
+const SIDE_KEEP = 0.1; // a cycle flips 45% of the stocks: 2q - 1 shrinks to 1 - 2 x 0.45 (GAME StockMarket.ts:223-236)
 const EXIT_CHANCE = 0.3; // leave a long at P(bull) <= EXIT_CHANCE, a short at P(bull) >= 1 - EXIT_CHANCE (with the API p is 0, 0.5 or 1)
 const OPEN_HORIZON = 60; // open when the expected log gain over this many ticks pays the spread
 const SWITCH_HORIZON = 20; // switch when the better stock's lead over this many ticks pays its spread
@@ -123,7 +123,7 @@ export function makeTrader({ canShort = false, meta }) {
     for (let hypothesis = 0; hypothesis < CYCLE_TICKS; hypothesis++) {
       weights[hypothesis] /= total;
     }
-    // the top step is the game's cap of 50, where a move against the side cannot happen (GAME Stock.ts:191). The read is a
+    // the top step is the game's cap of 50, where a move against the side cannot happen (GAME Stock.ts:199). The read is a
     // tick old and the strength leaves the cap in a tick, so no move is held surer than a page read's side
     for (let i = 0; i < stockCount; i++) {
       const bucketTop = 10 * page.bars[i];

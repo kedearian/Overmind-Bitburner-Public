@@ -1,4 +1,4 @@
-// plan/go/ai.js: the opponent, part 1: goAI.ts at v3.0.1 read line for line:
+// plan/go/ai.js: the opponent, part 1: goAI.ts at v3.0.2 read line for line:
 // chains, eye regions, liberties, legal spaces and the move view. plan/go/ai-moves.js picks.
 // It answers what the other side WILL play, not what it should.
 // Same lists, probabilities and roll order as the source: `draw` = getMove's WHRNG rolls

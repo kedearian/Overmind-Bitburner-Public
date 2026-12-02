@@ -3,12 +3,12 @@
 // the node's hours left, from the game's formulas. The loop buys the best value a dollar while value beats price,
 // re-quotes, and saves for an unaffordable best step while profit reaches it inside its payback. Pure, 0 GB.
 //
-// Formulas: under Market-TA.II the price above market is markupLimit x sqrt(factor / sold) (Division.ts:368-385), so
+// Formulas: under Market-TA.II the price above market is markupLimit x sqrt(factor / sold) (Division.ts:359-376), so
 // revenue goes with sqrt of the advertising factor and sqrt of production; an advert multiplies awareness by
-// 1.005 m and popularity by ~1.01 m on top of +3 m / +1 m, m = the Wilson multiplier (Division.ts:979-985); the
-// factor is ((aw+1)^a (pop+1)^a max(pop/aw, 0.01))^0.85 (Division.ts:1027-1037). A product's worth goes with about
+// 1.005 m and popularity by ~1.01 m on top of +3 m / +1 m, m = the Wilson multiplier (Division.ts:956-962); the
+// factor is ((aw+1)^a (pop+1)^a max(pop/aw, 0.01))^0.85 (Division.ts:1004-1014). A product's worth goes with about
 // the square of its main office's output (plan/corp/jobs.js, rating^1.325 x quality^0.65). An office makes
-// (Ops^0.4 + Eng^0.3) x management (Division.ts:1004), so production goes with seats at that elasticity. A seat costs
+// (Ops^0.4 + Eng^0.3) x management (Division.ts:981), so production goes with seats at that elasticity. A seat costs
 // the corp's measured salary a seat for the hours left.
 // While private the offer counts too: valuation is (10e9 + funds / 3 + 315e3 x asset growth a second) x
 // 1.008^(offices + warehouses) (Corporation.ts:213-219), so a step adds offer x (315e3 x profit a second - price / 3)
@@ -24,7 +24,7 @@ const WILSON = UPGRADE_NAMES.wilson;
 const SEATS = 3; // seats a step (one call buys the run)
 const ADVERTS_A_PASS = 50; // each advert is its own game call
 
-/** The advertising factor (Division.ts:1027-1037). */
+/** The advertising factor (Division.ts:1004-1014). */
 export function advertFactor(awareness, popularity, factor) {
   let ratio = 0.01;
   if (awareness !== 0) {
@@ -33,7 +33,7 @@ export function advertFactor(awareness, popularity, factor) {
   return Math.pow(Math.pow(awareness + 1, factor) * Math.pow(popularity + 1, factor) * ratio, 0.85);
 }
 
-/** Awareness and popularity after one advert at multiplier `mult` (Division.ts:979-985, popularity at its mean roll). */
+/** Awareness and popularity after one advert at multiplier `mult` (Division.ts:956-962, popularity at its mean roll). */
 export function afterAdvert(awareness, popularity, mult) {
   return [(awareness + 3 * mult) * 1.005 * mult, (popularity + mult) * 1.01 * mult];
 }
@@ -73,7 +73,7 @@ export function growthPriced(ctx) {
   return Number(ctx.hoursLeft) > 0;
 }
 
-/** The production elasticity of an office's seats: (0.4 Ops^0.4 + 0.3 Eng^0.3) / (Ops^0.4 + Eng^0.3) (Division.ts:1004). */
+/** The production elasticity of an office's seats: (0.4 Ops^0.4 + 0.3 Eng^0.3) / (Ops^0.4 + Eng^0.3) (Division.ts:981). */
 export function seatElasticity(office) {
   let byJob = {};
   if (office && office.employeeProductionByJob) {
@@ -636,7 +636,7 @@ export function corpLevers(ctx, secondsLeft) {
           }
           value = value + devPart;
           // a research division's seats bring every study on its list sooner: its rate goes with the sum of sqrt(seats)
-          // (Division.ts:477), so a study due at t comes at t / r, its gain live from then on inside the hours left
+          // (Division.ts:457), so a study due at t comes at t / r, its gain live from then on inside the hours left
           if (lab && Array.isArray(lab.list)) {
             let rootSum = 0;
             for (const [otherCity, otherOffice] of Object.entries(offices)) {
@@ -715,8 +715,8 @@ function isHeldUnderRating(product) {
 /**
  * Revenue a second three more seats in a feeder office add through the quality of what it makes. A product's
  * effective rating is min(rating, avgQlt x sqrt(rating)), avgQlt = (1 + sum of its inputs' quality) / inputs
- * (Division.ts:901-930), and revenue goes with it, so a product held under its rating sells in proportion to avgQlt.
- * The feeder's output quality carries engineer output / 90 (Division.ts:677-680), linear in seats. Only consumers in
+ * (Division.ts:878-907), and revenue goes with it, so a product held under its rating sells in proportion to avgQlt.
+ * The feeder's output quality carries engineer output / 90 (Division.ts:660-663), linear in seats. Only consumers in
  * the same city, whose finished products are held under their rating, count (a city's share of a consumer's
  * revenue is taken as even; read per-city product sales if feeders misprice).
  */
@@ -774,7 +774,7 @@ function marketingWorth(amount) {
  * Design and marketing for this pass's new products (setup.js productSection leaves them at the floor in
  * ctx.pendingMakes): each doubles while it beats the other levers. designMult = 1 + D^0.1/100 multiplies quality and
  * worth ~ quality^1.975; advMult = 1 + A^0.1/100 multiplies the markup limit and the demand
- * (capped at 100), worth ~ advMult^1.5 (Product.ts:147, 195-201);
+ * (capped at 100), worth ~ advMult^1.5 (Product.ts:145, 193-199);
  * V is the product's life revenue.
  */
 export function designLevers(ctx) {

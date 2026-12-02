@@ -76,7 +76,7 @@ function isGraftRow(row) {
 
 /** The BOUGHT rows, each graft's label worked out now (never stored): a graft not running with
  * its aug not owned, or bought later (no owned aug is sold), was cancelled, its price kept (GAME GraftingWork.tsx:48-50;
- * an install cancels a running graft). A finished graft is owned at once (AugmentationHelpers.ts:65). The running one: the
+ * an install cancels a running graft). A finished graft is owned at once (AugmentationHelpers.ts:69). The running one: the
  * reading's aug, or the newest graft when a reading names none (after a brain restart, jobs.js foldReadings). */
 export function boughtView(brainState, world) {
   const owned = world.augs.installed;

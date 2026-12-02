@@ -97,6 +97,15 @@ export function currentLabName(installed, node, allowTRP) {
   return "b0nus_l4byr1nth";
 }
 
+/** True when the node's labyrinth pays The Red Pill: its DarknetLabyrinthRewardsTheRedPill multiplier is above 0
+ * (0 on BN8 and BN12). A table without the multiplier reads the game's default of 1. */
+export function labPaysPill(nodeMults) {
+  if (!nodeMults || nodeMults.DarknetLabyrinthRewardsTheRedPill === undefined) {
+    return true;
+  }
+  return Number(nodeMults.DarknetLabyrinthRewardsTheRedPill) > 0;
+}
+
 /** The aug the current maze pays (getLabAugReward). allowTRP = DarknetLabyrinthRewardsTheRedPill > 0. */
 export function labAugReward(installed, node, allowTRP) {
   const have = installedSet(installed);

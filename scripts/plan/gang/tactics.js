@@ -6,7 +6,7 @@
 import { MEMBER_STATS, CYCLES_PER_POWER_UPDATE, RIVAL_POWER_FACTORS, TASK_TRAIN_COMBAT, TASK_TRAIN_HACKING, trainTaskFor, cleanTaskFor, wantedPenalty, statWeightOf } from "/plan/gang/formulas.js";
 import { numberOrOne, numberOrZero } from "/core/helpers.js";
 
-/** The respect task: a combat gang's Terrorism scales with territory^2, a hacking gang has only Cyberterrorism (tasks.ts:132-144, :313-333). */
+/** The respect task: a combat gang's Terrorism scales with territory^2, a hacking gang has only Cyberterrorism (tasks.ts:134-146, :315-335). */
 export function respectTaskFor(isHacking) {
   if (isHacking) {
     return "Cyberterrorism";
@@ -15,11 +15,11 @@ export function respectTaskFor(isHacking) {
 }
 
 /**
- * Tasks for the whole gang -> Map name -> task. The respect task once statWeight - 4 x difficulty (formulas.ts:17-25)
+ * Tasks for the whole gang -> Map name -> task. The respect task once statWeight - 4 x difficulty (formulas.ts:18-26)
  * passes opts.terrorMargin: under it a member adds more wanted than respect, so it trains instead.
  * While the wanted penalty is under opts.cleanUnder the weakest member cleans: one cleaner halves wanted every
- * 23 min (Gang.ts:157-167), and strong members on Terrorism add under 1% wanted, so it rarely fires.
- * Only while wanted is above its floor of 1 (Gang.ts:164): a new gang has respect 1 and wanted 1, a penalty of 0.5 that
+ * 23 min (Gang.ts:162-172), and strong members on Terrorism add under 1% wanted, so it rarely fires.
+ * Only while wanted is above its floor of 1 (Gang.ts:169): a new gang has respect 1 and wanted 1, a penalty of 0.5 that
  * no cleaning lowers, and its cleaner would earn no respect.
  */
 export function planTasks(gang, members, tasks, opts) {
@@ -56,7 +56,7 @@ export function planTasks(gang, members, tasks, opts) {
 }
 
 /** A rival's expected power gain in one update: half the time 0.5% of its power, at most 0.85, else 0.75 x a roll in
- * [0.5, 1) x its territory x its power factor (Gang.ts:191-205). */
+ * [0.5, 1) x its territory x its power factor (Gang.ts:196-210). */
 export function rivalGain(rival) {
   let powerFactor = RIVAL_POWER_FACTORS[rival.name];
   if (powerFactor === null || powerFactor === undefined) {
@@ -65,7 +65,7 @@ export function rivalGain(rival) {
   return 0.5 * Math.min(0.85, 0.005 * numberOrZero(rival.power)) + 0.28125 * numberOrZero(rival.territory) * powerFactor;
 }
 
-/** Our power gain in one update with `crew` on Territory Warfare: 0.015 x territory (at least 0.002) x each member's stat sum / 95 (Gang.ts:362-369, GangMember.ts:87-89). */
+/** Our power gain in one update with `crew` on Territory Warfare: 0.015 x territory (at least 0.002) x each member's stat sum / 95 (Gang.ts:367-374, GangMember.ts:90-92). */
 export function crewGain(crew, territory) {
   const territoryPart = 0.015 * Math.max(0.002, numberOrZero(territory));
   function statSumOf(member) {
@@ -87,7 +87,7 @@ function territoryTaken(winner, loser) {
 }
 
 /**
- * One update of the rivals' expected powers and territory (Gang.ts:170-265), in place. Each gains rivalGain, then the
+ * One update of the rivals' expected powers and territory (Gang.ts:175-270), in place. Each gains rivalGain, then the
  * clashes: every gang that holds territory, ours too, attacks one other such gang picked at random (1 / (gangs - 1)),
  * and a clash with us is skipped while our warfare is off. A clash between two rivals is won with chance p / (p + q);
  * the winner takes 0.0001 x max(1, 1 + ln(p / q) / ln 50) of the loser's territory (the roll averages 1), and the loser
@@ -140,13 +140,13 @@ export function updatesToChance(power, gain, rivals, bar, updates) {
 }
 
 /**
- * Territory warfare (Gang.ts:170-268). The win chance against a gang is p / (p + q) on the two powers
+ * Territory warfare (Gang.ts:175-273). The win chance against a gang is p / (p + q) on the two powers
  * (AllGangs.ts:73-77): warfare engages while it is at least opts.warChance against every other gang that holds territory.
  * While the gang is full and a rival holds territory, the opts.warCrew members on the respect task with the most defence
  * work Territory Warfare, but only when the expected powers reach that chance within opts.updates power updates: only
  * the crew adds power, and only it can die in a clash, at 1% / def^0.6 a lost clash and half that a won one
- * (Gang.ts:281-300). Power and deaths read the crew's task only at the power update, and a task change costs nothing
- * (GangMember.ts:91-98), so the crew works Territory Warfare only while opts.updateNext is not false (the next game chunk
+ * (Gang.ts:286-305). Power and deaths read the crew's task only at the power update, and a task change costs nothing
+ * (GangMember.ts:94-101), so the crew works Territory Warfare only while opts.updateNext is not false (the next game chunk
  * holds the power update) and keeps its respect task between updates. Sets the crew's tasks in plan
  * -> {engage, chance, reachIn, crewNames} (chance null with no rival left; reachIn the updates to the chance, -1 out of
  * reach, null while the gang is not full or no member is on the respect task; crewNames the crew while in reach).
@@ -199,7 +199,7 @@ export function planWar(info, members, plan, others, opts) {
 
 /**
  * The gang's power-update clock. The game processes a gang in chunks of 10 to 25 cycles (more under lag, 25 in bonus
- * time) and runs the power update in the chunk that brings its stored cycles to 100 (Gang.ts:98-121, :175-180); every
+ * time) and runs the power update in the chunk that brings its stored cycles to 100 (Gang.ts:101-124, :180-185); every
  * gang's power moves only then. `counted` is the cycles counted since the last update seen, `chunk` the cycles in the
  * last chunk. A power change seen: the count past 100 carries over; when the count was not kept, the most the game can
  * have carried over (chunk - 1), so the crew goes to Territory Warfare early, never late.
@@ -249,7 +249,7 @@ function trainingWeight(stat, isHacking) {
 /**
  * What ascending multiplies a member's stats by on its task (geometric mean, weighted by the task's stat weights; with
  * no weights the training stats): the mult is max(1, sqrt(points / 2000)) and an ascension adds exp - 1000 points
- * (formulas.ts:75-81, GangMember.ts:261-285). getMemberInformation carries both, so no getAscensionResult call.
+ * (formulas.ts:81-87, GangMember.ts:264-288). getMemberInformation carries both, so no getAscensionResult call.
  */
 export function ascendGain(member, task, isHacking) {
   let taskStats = task;

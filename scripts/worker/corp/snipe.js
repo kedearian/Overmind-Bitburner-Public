@@ -4,7 +4,7 @@
 // A face that never existed, keeping books that are not quite real.
 // Never name a local `run`: the analyzer bills it as ns.run (+1 GB). No expandIndustry here (+20 GB): a new division,
 // a husk included, is opened by the expand child, which runs earlier in the same pass (plan/corp/children.js CHILD_ORDER).
-// Steps: the offer now is the base; a warehouse in every city of every division (no office: Actions.ts:425-435 lets it,
+// Steps: the offer now is the base; a warehouse in every city of every division (no office: Actions.ts:406-416 lets it,
 // and Division.ts:139-148 counts it only once the office stands); the next START; every office and nothing else, so
 // all divisions spike in one cycle; the next START books the spike (Corporation.ts:136-176); accept the given round at
 // >= minSpike x base, else re-read for EXTRA more STARTs, then quit without a sale.
@@ -70,7 +70,7 @@ async function strike(ns, plan) {
   if (base.round !== round || !(base.funds > 0)) {
     return { ...out, why: `offer is round ${base.round}, not ${round}` };
   }
-  // purchaseWarehouse returns quietly on a standing warehouse or short funds (Actions.ts:426-427); houses counts the buys tried
+  // purchaseWarehouse returns quietly on a standing warehouse or short funds (Actions.ts:407-408); houses counts the buys tried
   for (const [divisionName, city] of sites) {
     try {
       corp.purchaseWarehouse(divisionName, city);
@@ -93,7 +93,7 @@ async function strike(ns, plan) {
       // the lobe reads the count
     }
   }
-  // expandCity throws on short funds (Actions.ts:121-123); with no office landed the drone answers at once
+  // expandCity throws on short funds (Actions.ts:122-124); with no office landed the drone answers at once
   if (!out.offices) {
     return { ...out, why: "no office landed: short funds" };
   }
@@ -112,7 +112,7 @@ async function strike(ns, plan) {
       } else {
         out.raised = 0;
       }
-      // flavor only: a 25 s toast (0 GB, RamCostGenerator.ts:655) never fails the accept it reports
+      // flavor only: a 25 s toast (0 GB, RamCostGenerator.ts:678) never fails the accept it reports
       if (out.accepted) {
         try {
           const raisedText = (offer.funds / 1e12).toFixed(1);

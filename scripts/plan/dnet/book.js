@@ -5,7 +5,7 @@
 // book on a port; claims are advisory (a lost race costs attempts only).
 // Gotchas: bookFromKeep wipes on a schema or epoch change (an install rebuilds the net);
 // shouldRetire never lets an agent with an empty stamp live on. The keep never holds the maze map: the save
-// keeps no maze (DarkNet/effects/SaveLoad.ts:5-8), so a reload regenerates it and an old map deadlocks the
+// keeps no maze (DarkNet/effects/SaveLoad.ts:6-9), so a reload regenerates it and an old map deadlocks the
 // walker; DNET_MAZE carries the map across a lobe restart (a new lobe seeds book.maze from it) and a reload clears it.
 
 import { cacheReward, LAB_TABLE } from "/plan/dnet/data.js";

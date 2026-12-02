@@ -6,7 +6,7 @@
 // warfare engages while the clash win chance is high. Gear is bought inside the order's budget. No port reads.
 // Takes one order {budget, horizonHours}; spends only `budget` under that ov, or against its recent spend when the order names a fraction (spent survives a restart through keep).
 // Reports value (respect), doing. Job: create. Gotchas: the ns.gang namespace throws without BN2/SF2 (mode noApi); read
-// member stats as m["hack"]; ascend at most one member a pass (it lowers the respect the recruit bar reads, Gang.ts:393).
+// member stats as m["hack"]; ascend at most one member a pass (it lowers the respect the recruit bar reads, Gang.ts:398).
 // RAM ~29.7 GB: the gang calls (1-4 GB each) + getServerMoneyAvailable + base.
 
 import { startLobe, budgetState } from "/lobe/kit.js";
@@ -252,7 +252,7 @@ export function runPass(ns, kit, gangState, order, cfg, now) {
     now,
     cfg,
   );
-  // rule 1: recruit whenever the respect bar allows (no cost, Gang.ts:316-323)
+  // rule 1: recruit whenever the respect bar allows (no cost, Gang.ts:321-328)
   let names = ns.gang.getMemberNames();
   for (let tries = 0; names.length < MAX_MEMBERS && tries < MAX_MEMBERS && ns.gang.canRecruitMember(); tries += 1) {
     const name = nextMemberName(names);

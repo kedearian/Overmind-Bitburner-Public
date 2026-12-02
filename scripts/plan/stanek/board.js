@@ -517,7 +517,7 @@ export function routeBoard(data, width, height, route) {
   }));
 }
 
-// the stat each route's install gain measures (brain/rules.js batchGain): Genesis cuts it x0.9 (Augmentations.ts:1592-1610)
+// the stat each route's install gain measures (brain/rules.js batchGain): Genesis cuts it x0.9 (Augmentations.ts:1593-1611)
 const GAIN_TYPES = {
   factions: ["Hacking"],
   maze: ["Charisma"],

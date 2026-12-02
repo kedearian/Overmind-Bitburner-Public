@@ -67,7 +67,7 @@ export function crawlNetwork(ns, fixed = {}) {
 }
 
 /** A host the player owns: home, a hash server, or a cloud server. A cloud server sits next to home and needs 5 ports
- * (GAME Server.ts:87 default); no world server next to home needs more than 1 (GAME Server/data/servers.ts layer 1). */
+ * (GAME Server.ts:89 default); no world server next to home needs more than 1 (GAME Server/data/servers.ts layer 1). */
 export function isOwnedHost(host) {
   if (host.name === "home") {
     return true;
@@ -78,7 +78,7 @@ export function isOwnedHost(host) {
   return host.parent === "home" && host.ports === 5;
 }
 
-/** One host's row. The ports and level needed never change for a host (GAME Server.ts:73,87), nor does a world server's
+/** One host's row. The ports and level needed never change for a host (GAME Server.ts:74,89), nor does a world server's
  * RAM: those are read once into fixed[name]. Root and used RAM are read live, and so is an owned host's RAM. */
 function hostRow(ns, name, from, fixed) {
   let fixedReads = fixed[name];
@@ -203,7 +203,7 @@ function playerOf(raw) {
     money: numberOrNull(raw.money),
     city: city,
     karma: numberOrNull(raw.karma),
-    entropy: numberOrNull(raw.entropy), // GAME NetscriptFunctions.ts:1432: the graft stacks held
+    entropy: numberOrNull(raw.entropy), // GAME NetscriptFunctions.ts:1392: the graft stacks held
     joinedFactions: joinedFactions,
   };
 }
@@ -318,8 +318,8 @@ function featsOf(brainState) {
 }
 
 /** When the game last built the market, ms: the install, or the node's first WSE account or TIX after it, which builds
- * one when none exists; a later one builds nothing (GAME Prestige.ts:169-172, NetscriptFunctions/StockMarket.ts:309-311,
- * 328-331, DarkNet/effects/cacheFiles.ts:151-164). The stock lobe's trader starts from the market's age. That first
+ * one when none exists; a later one builds nothing (GAME Prestige.ts:168-173: built with access, else deleted; NetscriptFunctions/StockMarket.ts:309-311,
+ * 328-331, DarkNet/effects/cacheFiles.ts:175-188). The stock lobe's trader starts from the market's age. That first
  * time is kept in the node's feats: the pass TIX appears, or before it the pass the dark net lobe reports a WSE gift
  * (wse: its state.caches.market, a fact the brain holds; the game's own flag would cost a read the brain has no RAM
  * for). A brain that never saw TIX missing since the install reads the install.
@@ -449,7 +449,7 @@ export function readWorld(ns, brainState, now) {
       contracts.push({ host, file });
     }
   }
-  // the game places contracts on world servers only (GAME ContractGenerator.ts:203-207)
+  // the game places contracts on world servers only (GAME ContractGenerator.ts:193-200)
   for (const host of hosts) {
     if (isOwnedHost(host)) {
       continue;

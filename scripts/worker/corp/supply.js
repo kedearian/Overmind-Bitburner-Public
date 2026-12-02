@@ -1,6 +1,6 @@
 // worker/corp/supply.js: Smart Supply switch, bulk buys, standing buys. 61.60 GB (setSmartSupply, bulkPurchase,
-// buyMaterial at 20 GB each). Inputs and boosts go by bulkPurchase, paid at once with a funds check (Actions.ts:357).
-// buyMaterial sets a per-second order the game charges every cycle with no funds check (Division.ts:509-519): the lobe
+// buyMaterial at 20 GB each). Inputs and boosts go by bulkPurchase, paid at once with a funds check (Actions.ts:338).
+// buyMaterial sets a per-second order the game charges every cycle with no funds check (Division.ts:489-499): the lobe
 // only ever sets it to 0 (plan/corp/supply.js zeroBuys: a stop, the brain away).
 // Args: id, JSON [{operationName, args}]: smartOn (division, city, enabled) | bulk (division, city, material,
 // units) | buy (division, city, material, units a second).

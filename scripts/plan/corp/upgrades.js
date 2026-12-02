@@ -48,7 +48,7 @@ export function upgradeGain(name, info, productShare, level = 0, materialWorth =
   if (name === "Smart Factories") {
     return productPart * (Math.sqrt(1 + benefit) - 1) + made * benefit;
   }
-  // materials too: TA.II and our taPrice set price = mp + markupLimit x sqrt(salesMult x .../sold) (Division.ts:363-386),
+  // materials too: TA.II and our taPrice set price = mp + markupLimit x sqrt(salesMult x .../sold) (Division.ts:354-377),
   // so the bots lift only the markup, by sqrt
   if (name === "ABC SalesBots") {
     return Math.sqrt(1 + benefit) - 1;

@@ -13,7 +13,7 @@ function clamp(value, low, high) {
   return Math.min(high, Math.max(low, value));
 }
 
-// ---- shock (Sleeve.ts:263-275, SleeveRecoveryWork.ts:12-17) ----
+// ---- shock (Sleeve.ts:264-276, SleeveRecoveryWork.ts:12-17) ----
 
 export function shockBonus(shock) {
   return clamp((100 - numberOrIfFalsy(shock, 0)) / 100, 0, 1);

@@ -49,7 +49,7 @@ function noMeasure(why) {
  * The push's measured effect on intent `i`, in first-order forecast points a minute over its window i.measureStart = {at, forecastAtStart:
  * {sym: forecast}} (opened here the first tick the leg is live with a forecast to read):
  * moved = the pushed symbol's side-signed forecast change over the window / the window's minutes (its mean rate); walk =
- * the largest of the unpushed symbols' same mean rates, either way (their drift has no side, Stock.ts:174-239, so the size
+ * the largest of the unpushed symbols' same mean rates, either way (their drift has no side, Stock.ts:178-243, so the size
  * is the figure). Measured = beyond every stock nobody pushes: with N unpushed symbols a stock like them passes about one
  * read in 2N, where their root mean square (one deviation) passed one in seven. It needs one unpushed symbol with a
  * forecast, else "forecast unread"; a window of no minutes has no rate and reads inside the walk.

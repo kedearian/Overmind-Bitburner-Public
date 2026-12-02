@@ -46,13 +46,13 @@ const RETRY_MS = 30000; // a job not answered or refused goes again after this, 
 const RETRY_MAX_MS = 600e3; // a job that keeps failing (a lost page, a fault) leaves the screen to the others
 const READ_MS = { sing: 15000, page: 120000 }; // rep and queue reads (screen-queue singReadMs, readMs)
 const SOLVE_RETRY_MS = 30 * 60e3; // a contract tried is left this long
-// GAME FactionInfo.tsx:498-552: joining a city faction bans the other sides' until the next install (Faction.ts:77-85)
+// GAME FactionInfo.tsx:497-551: joining a city faction bans the other sides' until the next install (Faction.ts:77-85)
 const CITY_SIDES = [["Sector-12", "Aevum"], ["Chongqing", "New Tokyo", "Ishima"], ["Volhaven"]];
 const BOOSTER_ID = 100; // GAME CotMG/Fragment.ts: ids 100-107 are the boosters (data/os-fragments.txt type 18)
 export const BLADE_JOIN_COMBAT = 100; // GAME: Bladeburner joins at 100 in each combat stat
 const PAGE_SLACK = 1.001; // the page shows prices at 4 figures: $1.010m read for the 8 GB step's $1,009,744
 // GAME Gang/data/Constants.ts:18-26 the gang factions; NetscriptFunctions/Gang.ts:49: NiteSec and The Black Hand form a hacking
-// gang, whose respect task scales with territory^1 against a combat gang's territory^2 (Gang/data/tasks.ts, formulas.ts:26):
+// gang, whose respect task scales with territory^1 against a combat gang's territory^2 (Gang/data/tasks.ts, formulas.ts:27):
 // about 9x less respect at the start share. The combat ones first
 const HACK_GANGS = ["The Black Hand", "NiteSec"];
 const SNAKES = { combat: 30, karma: -9 }; // GAME FactionInfo.tsx Slum Snakes: combat 30, $1m, karma -9: the nearest combat gang faction
@@ -66,8 +66,8 @@ const SING = {
 // a page job is on screen (a move under an infiltration makes it fail)
 const MOVES = ["travel", "class", "crime", "work", "backdoor", "graft"];
 const CLASS = { city: "Sector-12", venue: "Rothman University", course: "Computer Science" }; // the opening's class
-// Spare money buys Intelligence while it does not slow the win. Where it counts (BN5 or SF5, GAME Person.ts:185) the idle slot's class is ZB's Algorithms: every course gives 0.01 int exp a cycle x
-// the venue's expMult (ClassWork.tsx:26-51, Formulas.ts calculateClassEarnings), ZB 4 against Rothman's 2, and 8x the
+// Spare money buys Intelligence while it does not slow the win. Where it counts (BN5 or SF5, GAME Person.ts:184) the idle slot's class is ZB's Algorithms: every course gives 0.01 int exp a cycle x
+// the venue's expMult (ClassWork.tsx:27-52, Formulas.ts calculateClassEarnings), ZB 4 against Rothman's 2, and 8x the
 // hacking exp; its $1,600/s (320 x costMult 5, Formulas.ts:104) only once the income is INT_TUITION_X that.
 // In Volhaven ZB stays, whatever the income (Rothman is a $200k trip away). An install moves us to Sector-12.
 const INT_CLASS = { city: "Volhaven", venue: "ZB Institute of Technology", course: "Algorithms" };
@@ -380,7 +380,7 @@ function gymJob(skill) {
 
 /** The work type the player takes at `faction`: hacking while the step waits on a hacking level (only hacking work
  * pays 2 hacking exp a cycle, Work/Formulas.ts:39-56), else the offered type with the most rep a second (reputation.ts,
- * lobe/sleeve/rates.js bestWorkType). Focus scales every type alike (FactionWork.tsx:23-26), so it does not change the pick. */
+ * lobe/sleeve/rates.js bestWorkType). Focus scales every type alike (FactionWork.tsx:38-41), so it does not change the pick. */
 function playerWorkType(step, world, faction) {
   const offered = workTypes(faction);
   if (offered.length === 0) {
@@ -599,7 +599,7 @@ export function infiltrationRequest(step, world, brain, target, buy, tradeRate) 
   if (world.node && world.node.mults) {
     nodeMults = world.node.mults;
   }
-  const pays = Number(valueOrIfMissing(nodeMults.InfiltrationMoney, 1)) > 0; // GAME BitNode.tsx:784: BN8 sells for $0
+  const pays = Number(valueOrIfMissing(nodeMults.InfiltrationMoney, 1)) > 0; // GAME BitNode.tsx:777: BN8 sells for $0
   // money while the named buy is short; first while the corp fee is armed or in reach (rules.js corpDue: cash fills the fee or the
   // RAM that arms it) unless rep work for the target ends the cycle sooner (feeRepFirst); for the aug batch (its names' rep met)
   // unless the target's rep comes sooner at the measured rates than the money at infiltration's plus the income; for a noGain
@@ -1223,7 +1223,7 @@ export function runDrones(step, world, reserve, brain, ns, now) {
 }
 
 /** Stanek's Gift: accept (3.6 GB) only while the gift's pad is held (orders.js oneShots "stanek"; Genesis alone is
- * x0.9 on most mults, Augmentations.ts:1592-1610), then lay the route's board (board.js routeBoard); orders.js charges it.
+ * x0.9 on most mults, Augmentations.ts:1593-1611), then lay the route's board (board.js routeBoard); orders.js charges it.
  * While it charges, the same drone reads the board back (layout null) every 5 min: charges and effects for the Eye. */
 function stanekJobs(step, world, brain, ns, now) {
   const action = stanekAction(world, step.route);
@@ -1332,7 +1332,7 @@ function foldReadings(brain, reading) {
     brain.workKey = null; // the slot went idle: the slot job goes again
   }
   brain.grafting = reading.work.type === "GRAFTING"; // a graft holds the slot until a reading sees it end
-  // the screen's overview names no aug (GAME CharacterOverview.tsx:323: "Grafting <aug>" is the tooltip, not drawn): the graft
+  // the screen's overview names no aug (GAME CharacterOverview.tsx:322: "Grafting <aug>" is the tooltip, not drawn): the graft
   // known stands, so a reading with no aug name keeps the running graft
   const augName = reading.work.augmentation;
   if (!brain.grafting) {

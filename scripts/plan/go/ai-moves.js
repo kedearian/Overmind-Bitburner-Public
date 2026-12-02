@@ -1,8 +1,7 @@
 // plan/go/ai-moves.js: the opponent, part 2: goAI.ts's move lists and faction picks:
 // surround, growth, eyes, corner, 3x3 patterns, jumps; chooseReply,
 // opponentReply and opponentModel for the searches. Built on plan/go/ai.js.
-// Kept on purpose (as the source does): horizontal pattern mirrors never match (join()),
-// and getMove's last validity filter is always truthy, so the fallback is never filtered.
+// Kept on purpose (as the source does): getMove's last validity filter is always truthy, so the fallback is never filtered.
 
 import { EMPTY, WHITE, BLACK, DEAD, afterPlay } from "/plan/go/board.js";
 import { NETBURNERS, SNAKES, BLACK_HAND, TETRADS, DAEDALUS, factionCode, readChains, eyesByChain, effectiveLiberties, fewestLibertiesAround, weakestChainAround,
@@ -338,7 +337,7 @@ function joinPattern(pattern) {
   return pattern.join("");
 }
 
-/** The 104 shapes that can match: four turns, each also flipped top to bottom. */
+/** The 104 shapes: four turns, each also flipped top to bottom (patternMatching.ts:168-176). */
 function buildShapes() {
   const once = THREE_BY_THREE.map(turnPattern);
   const twice = once.map(turnPattern);

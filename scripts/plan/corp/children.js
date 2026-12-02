@@ -300,7 +300,7 @@ export const CHILD_FILES = [...Object.values(READER_FILES), ...Object.values(CHI
  * hires before jobs, investors after the pass's purchases raised their numbers, and the snipe
  * drone last: the pass waits on it, so nothing else spends in its office cycle. The bribe (cash) right after the sales:
  * the plan prices it first (finance.js bribeSection) on the funds the pass read, and the game refuses one past the funds
- * at pay time (Actions.ts:638), so it pays before the later children and corp cycles move the funds.
+ * at pay time (Actions.ts:617), so it pays before the later children and corp cycles move the funds.
  */
 export const CHILD_ORDER = [
   "found",

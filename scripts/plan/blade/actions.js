@@ -170,7 +170,7 @@ export function staminaCostOf(action, level = 1, constants) {
   return gameConstants.BaseStaminaLoss * difficultyMultiplier(difficultyOf(action, level), gameConstants);
 }
 
-/** The most HP one failure takes: hpLoss x the difficulty multiplier, +10%, rounded up (Bladeburner.ts:983-985, black operations :1061-1063). */
+/** The most HP one failure takes: hpLoss x the difficulty multiplier, +10%, rounded up (Bladeburner.ts:981-983, black operations :1059-1061). */
 export function damageOf(action, level = 1, constants) {
   const hpLoss = numberOr(action.hpLoss, 0);
   return Math.ceil(1.1 * hpLoss * difficultyMultiplier(difficultyOf(action, level), constants));
@@ -342,7 +342,7 @@ export function diplomacyPercent(person) {
   return Math.pow(charisma, 0.045) + charisma / 1e3;
 }
 
-/** Field Analysis: the percent one run moves the city's estimate toward the true population (Bladeburner.ts:1126-1143). */
+/** Field Analysis: the percent one run moves the city's estimate toward the true population (Bladeburner.ts:1124-1141). */
 export function analysisPercent(person) {
   let mult = 1;
   if (person && person.mults) {

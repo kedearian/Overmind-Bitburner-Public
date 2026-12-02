@@ -132,7 +132,7 @@ export function pushStop(stop, leg, intent, now, rules) {
 /**
  * Take profit on a pump: the push side `i` tracks its best mid since its last open (`openAt`), and once that best is
  * pushTrailArm past cost the stop trails it pushTrailFraction back. A pump is a loan from the cycle: at the next flip
- * (StockMarket.ts:224-228, 45% a cycle) the price walks back as fast as it came, and the
+ * (StockMarket.ts:228-232, 45% a cycle) the price walks back as fast as it came, and the
  * cost-based wide stop would not fire.
  * -> {why} (why "" holds) | null unarmed.
  */

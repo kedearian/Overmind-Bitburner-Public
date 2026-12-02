@@ -292,7 +292,7 @@ const REBUY_STRETCH = 4096;
 const REBUY_MS = 10e3;
 const REBUY_PER_S = PROGRAMS[REBUY].price * REBUY_STRETCH * 10;
 /** The program rebuy's burst for drone/sing/rebuy.js, or null. GAME Singularity.ts:456: 0.0003
- * Int exp a buy, earned in BN5 or with SF5 (Person.ts:185); TOR held; not on a market node (its cash is the book's). Half the income
+ * Int exp a buy, earned in BN5 or with SF5 (Person.ts:184); TOR held; not on a market node (its cash is the book's). Half the income
  * of a full window (steps.js incomeWindowFull), at most the drone's REBUY_PER_S, must pay one stretch of buys a second (4096 x $500k:
  * about 4.4k exp/h), the cash over `keep` one stretch, and cash must not move the next install: no wanted aug with its
  * rep met is left out of the batch, nor the next NeuroFlux level (the brain waits on a gate). The drone spends

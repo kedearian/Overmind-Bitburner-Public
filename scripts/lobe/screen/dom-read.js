@@ -366,7 +366,7 @@ export function readAugQueue(doc) {
 
 /**
  * The Stock Market page's forecast marks, shown with 4S Market Data: each ticker header reads "<name> <SYM> - <price> -
- * Volatility: <x>% - Price Forecast: " and a run of + or - (GAME StockMarket/ui/StockTickerHeaderText.tsx:36-45: the
+ * Volatility: <x>% - Price Forecast: " and a run of + or - (GAME StockMarket/ui/StockTickerHeaderText.tsx:37-45: the
  * sign is the stock's side, the count floor(otlkMag / 10) + 1). -> {SYM: +count | -count}; null when no header shows one.
  */
 export function readStockRows(doc) {

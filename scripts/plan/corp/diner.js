@@ -5,7 +5,7 @@ import { officeOpenCost, warehouseOpenCost } from "/plan/corp/data.js";
 import { isHusk, husksOf, HUSK_VALUATION_STEP } from "/plan/corp/husk.js";
 import { numberOrZero, valueOrIfFalsy } from "/core/helpers.js";
 
-const BRIBE_DOOR = 100e12; // corpConstants.bribeThreshold (Constants.ts:61): under it the corp bribes nothing (Actions.ts:644)
+const BRIBE_DOOR = 100e12; // corpConstants.bribeThreshold (Constants.ts:61): under it the corp bribes nothing (Actions.ts:623)
 
 /** What the game pays for a division sold: half its build, Sector-12's office and warehouse free (Division.ts:139 calculateRecoupableValue, Actions.ts removeDivision). */
 export function recoupValue(division, ctx) {

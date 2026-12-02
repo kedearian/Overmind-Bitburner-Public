@@ -207,7 +207,7 @@ function readAndChoose(ns, st, mults, want) {
   const bb = ns.bladeburner;
   const constants = st.table.constants;
   const chaos = bb.getCityChaos(st.city);
-  const after = chaos * Math.max(0, 1 - diplomacyPercent(st.player) / 100); // the chaos one Diplomacy leaves (Bladeburner.ts:737-745)
+  const after = chaos * Math.max(0, 1 - diplomacyPercent(st.player) / 100); // the chaos one Diplomacy leaves (Bladeburner.ts:735-743)
   st.chaos = chaos;
   st.actions = st.table.levelable.map((action) => {
     const type = st.actionTypes[action.kind];

@@ -1,5 +1,5 @@
 // plan/corp/lab.js: the research division. Points never pool and a study lands in the whole
-// industry (Actions.ts:526-529), so in every industry with two divisions the second researches for all: every seat
+// industry (Actions.ts:507-510), so in every industry with two divisions the second researches for all: every seat
 // on R&D, nothing made or sold, and every study that adds a gain bought as its points allow, the one that pays most
 // first, then the cheapest. The earners buy too, each study priced against its points' quality (plan/corp/office.js).
 // Once the industry owns every study it earns like the rest. Pure, 0 GB.

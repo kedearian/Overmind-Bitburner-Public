@@ -13,8 +13,8 @@ const BOOK = { 5: { x: 2, y: 2 } };
 /**
  * Handicap points worth a free reroll besides the book point. Against the Illuminati on
  * 5x5 a router on 3,3 wins about one game in three, every
- * other dealt point 68-91%. The AI's patterns never mirror (the join() bug), so the
- * board's symmetry doesn't carry the verdict to 1,1, 1,3 or 3,1, and those win fine.
+ * other dealt point 68-91%. The verdict does not carry by the board's symmetry to
+ * 1,1, 1,3 or 3,1: those win fine.
  */
 const BAD_HANDICAP = { 5: [{ x: 3, y: 3 }] };
 

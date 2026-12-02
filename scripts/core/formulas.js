@@ -152,7 +152,7 @@ export function moneyForRep(rep, repMult = 1, nodeRepGain = 1) {
 
 /**
  * One node's multipliers from the data/os-bitnodes.txt table ({defaults, nodes}), parsed
- * by the caller. BN12 rows hold tokens worked out at `level` (BitNode.tsx:924-994):
+ * by the caller. BN12 rows hold tokens worked out at `level` (BitNode.tsx:917-989):
  * inc = 1.02^level, dec = 1/inc, Daedalus = floor(min(30 + inc, 40)).
  */
 export function bitNodeMults(table, node, level = 1) {
@@ -264,8 +264,8 @@ export function homeCorePrice(cores) {
 // ---- grafting: PersonObjects/Grafting/GraftableAugmentation.ts ------------------------
 
 // GAME Constants.ts:104 EntropyEffect: each graft finished before the Congruity Implant adds a stack (GraftingWork.tsx:61-64);
-// every player mult x0.98^stacks (EntropyAccumulation.ts:6-47, hacknet costs /), re-applied at each install (Prestige.ts:131),
-// cleared only by the implant (AugmentationHelpers.ts:46-48) or the node's end (PlayerObjectGeneralMethods.ts:144)
+// every player mult x0.98^stacks (EntropyAccumulation.ts:6-47, hacknet costs /), re-applied at each install (Prestige.ts:129),
+// cleared only by the implant (AugmentationHelpers.ts:77-78) or the node's end (PlayerObjectGeneralMethods.ts:144)
 export const ENTROPY_MULTIPLIER = 0.98;
 
 /** GAME GraftableAugmentation.ts time: (1 h x log2(the sum of the aug's non-1 mults, at least 1) + 30 min) / 2, focused (the

@@ -276,7 +276,7 @@ function graftBest(step, world, table, target, cash, repPerS, out) {
     }
     return best;
   }
-  // the implant clears every stack (GAME AugmentationHelpers.ts:46-48) and stops new ones (GraftingWork.tsx:61): first when a
+  // the implant clears every stack (GAME AugmentationHelpers.ts:77-78) and stops new ones (GraftingWork.tsx:61): first when a
   // stack is held, or when the cash also covers the next graft, judged then at its gross gain. Off the climb it takes the
   // time test too, at its gain (graftGain: the stacks it cures, the next graft's at least)
   const implantCost = CONGRUITY_BASE * GRAFT_X;
@@ -363,7 +363,7 @@ export function combatGymSeconds(world, extraMults = {}, nerf = 1, fresh = false
 
 // ---- the climb's NeuroFlux install (the money route to 850) --------------------------------------------------
 
-const GYM_USD_S = 2400; // GAME Work/ClassWork.tsx:56 a gym's $120 a cycle x Powerhouse costMult 20 (LocationsMetadata.ts:324), /5 x 5 cycles a second
+const GYM_USD_S = 2400; // GAME Work/ClassWork.tsx:57 a gym's $120 a cycle x Powerhouse costMult 20 (LocationsMetadata.ts:324), /5 x 5 cycles a second
 /** The infiltration gym leg: the combat bar the slot (and spare sleeves, orders.js sleeveAsk) trains to while
  * infiltration sells for money, or 0. The difficulty reads the five-stat sum (plan/infil/targets.js rawDiff); a class keeps
  * training while the body infiltrates and infiltration gives no exp. Each target the sum cannot play yet that pays more than the

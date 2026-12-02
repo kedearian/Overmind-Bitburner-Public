@@ -250,7 +250,7 @@ export function upgradeRows(from, to, unitIndex) {
   return list;
 }
 
-// The lobe's want.invite: the Netburners invite's fleet totals. GAME FactionInfo.tsx:675 and FactionJoinCondition.ts:215-264:
+// The lobe's want.invite: the Netburners invite's fleet totals. GAME FactionInfo.tsx:674 and FactionJoinCondition.ts:215-264:
 // hacknet levels 100, RAM 8 and cores 4 in all, summed over nodes or servers alike (hacking 80 is the player's)
 const INVITE = { level: 100, ram: 8, cores: 4 };
 const BARE = { level: 1, ram: 1, cores: 1 };

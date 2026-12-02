@@ -1,6 +1,6 @@
 // lobe/sleeve/assign.js: which body does what (the sleeve lobe's one rule). Pure, 0 GB.
 // A Bladeburner request seats its bodies first, at any shock, as shock scales none of what it pays. The karma request
-// also takes a body at any shock, the most shocked free one (sleeve karma is not scaled by shock, SleeveCrimeWork.ts:46).
+// also takes a body at any shock, the most shocked free one (sleeve karma is not scaled by shock, SleeveCrimeWork.ts:47).
 // Other bodies recover while their shock is over the switch, then work the brain's requests in order. A rep request
 // gets one body (the game allows one body per faction), the karma request gets Homicide and a stat request the gym.
 // Spare bodies under the switch join karma or the gym, and the rest recover.

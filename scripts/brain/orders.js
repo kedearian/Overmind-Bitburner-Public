@@ -5,7 +5,7 @@
 
 import { MANIFEST, ROW_BY_NAME, LOBES_KEPT_ON_HOLD, CORP_PAD_GB, rowGb } from "/plan/place.js";
 import { SNIPE_RAM_GB } from "/plan/corp/children.js";
-import { currentLabName, labAugReward, LAB_TABLE } from "/plan/dnet/data.js";
+import { currentLabName, labAugReward, labPaysPill, LAB_TABLE } from "/plan/dnet/data.js";
 import { FARE_FLOAT } from "/plan/infil/targets.js";
 import { COMMISSION } from "/plan/stock/no4s.js";
 import {
@@ -137,7 +137,7 @@ function hashAsks(world, workKey) {
 }
 
 // else hacknet buys the Netburners invite and nothing more, in BN9 too: while Netburners is not joined and
-// sells an aug we want (GAME FactionInfo.tsx:672-678 the invite's fleet totals; the lobe buys them, plan/hacknet.js INVITE)
+// sells an aug we want (GAME FactionInfo.tsx:671-677 the invite's fleet totals; the lobe buys them, plan/hacknet.js INVITE)
 function inviteWanted(step, world, table) {
   const netburners = netburnersRowOf(world);
   if (netburners.joined) {
@@ -254,7 +254,7 @@ function lobeWhy(step, world, table, workKey) {
     }
   }
 
-  // the stock lobe runs from TIX on every node (TIX is free in BN8 and with SF8, Prestige.ts:164-167; else bought by payback, market.js accessPays)
+  // the stock lobe runs from TIX on every node (TIX is free in BN8 and with SF8, Prestige.ts:162-165; else bought by payback, market.js accessPays)
   let stockWhy = "no TIX access yet";
   if (market.fourSApi === true || market.tix === true) {
     stockWhy = null;
@@ -466,7 +466,7 @@ const PUSH_4S = ["JGN", "SGC", "FNS", "OMGA"]; // the stocks of joesguns, sigma-
 /**
  * BN8's market only (GAME PlayerInfluencing.ts:24-61: a hack
  * or grow with the stock flag moves the symbol's second-order forecast 0.1 with a chance of the money fraction moved, and BN8
- * hacking still drains money, NetscriptHelpers.tsx:589-615). The stock lobe's facts: pushable symbols (a server rooted
+ * hacking still drains money, NetscriptHelpers.tsx:655-681). The stock lobe's facts: pushable symbols (a server rooted
  * inside our level, data/os-stocks.txt), each push's live HGW legs. HGW's legs: each host of a push
  * the lobe holds or is about to (held, ready, or armed: the legs run before its buy, which waits for their measured move),
  * one host one push; the slice one wave a host (2% of the pool, at least 64 GB, at most 10%).
@@ -689,8 +689,9 @@ function infilMults(world) {
  * step always asks. Any other step asks only while charisma already meets the lab's gate and the reward is not queued. */
 function mazeAsk(step, world) {
   const installed = valueOrIfFalsy(world.augs.installed, []);
-  const lab = currentLabName(installed, world.node.bitNodeNumber, true);
-  const aug = labAugReward(installed, world.node.bitNodeNumber, true);
+  const pillInMaze = labPaysPill(world.node.mults);
+  const lab = currentLabName(installed, world.node.bitNodeNumber, pillInMaze);
+  const aug = labAugReward(installed, world.node.bitNodeNumber, pillInMaze);
   const queued = valueOrIfFalsy(world.augs.queued, []).includes(aug);
   const charisma = finiteNumberOr(valueOrIfFalsy(world.player.skills, {}).charisma);
   const onMazeStep = step.route === "maze" && step.name === "MAZE";
@@ -711,7 +712,7 @@ function mazeAsk(step, world) {
 }
 
 /** dnet's promote ask: the holding the stock lobe names (its state.promote: the largest by value). The lobe's threads
- * raise that stock's volatility up to 4 times (GAME DarkNet/effects/effects.ts:197-201), so a known side earns that much
+ * raise that stock's volatility up to 4 times (GAME DarkNet/effects/effects.ts:218-222), so a known side earns that much
  * faster: x1.6 to x2.5 on the book. It costs dark net threads only; the lobe sizes them.
  * On with the 4S API too: x1.5 to x2.9 on the book there. None while the trader is off (market.js traderOff): its holdings are on their way out. */
 function promoteAsk(world) {
@@ -1241,10 +1242,10 @@ function countNamed(items, name) {
 
 /** What a bribe buys (one large batch, not an install an aug; rep costs the corp $1e9 a point): the batch
  * the bank buys when the rep of the target's faction and of the NeuroFlux seller is no limit. The seller: the joined, bribable
- * faction that sells NeuroFlux with the most rep, then favor (a gang's faction never sells it, GAME FactionHelpers.tsx:178).
+ * faction that sells NeuroFlux with the most rep, then favor (a gang's faction never sells it, GAME FactionHelpers.tsx:185).
  * Each item goes to the first of the two that sells it. The Red Pill's joined, bribable seller while the pill is not ours asks
  * first, for the pill alone: money-bought rep goes to the win's gate first (repTargets' least-rep-left order would put it
- * last, GAME FactionHelpers.tsx:180; the slot and the sleeves keep that order, and the other items stay with the faction
+ * last, GAME FactionHelpers.tsx:187; the slot and the sleeves keep that order, and the other items stay with the faction
  * the slot works). -> {targets: per faction, its rep raised to its items' highest ask;
  * lifts: that batch holds more of some item than `batch`, the batch the rep in hand buys}. step: the batch's step. */
 export function bribeBatch(step, world, table, target, batch = null) {

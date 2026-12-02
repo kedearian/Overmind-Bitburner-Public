@@ -1,7 +1,7 @@
 // plan/corp/research.js: what a study is worth. A study bought in one division lands in every division of its
-// industry (Actions.ts:526-529), but points never pool, and a division's held points lift the quality of its own
-// output (Division.ts:636-689), so a spend has a price too. The research division that buys them is
-// plan/corp/lab.js. Research per office is 0.004 x sqrt(R&D output) a state (Division.ts:477). Pure, 0 GB.
+// industry (Actions.ts:507-510), but points never pool, and a division's held points lift the quality of its own
+// output (Division.ts:616-672), so a spend has a price too. The research division that buys them is
+// plan/corp/lab.js. Research per office is 0.004 x sqrt(R&D output) a state (Division.ts:457). Pure, 0 GB.
 
 import { PRODUCT_POWER, worthLift, productDevelopmentHours } from "/plan/corp/jobs.js";
 import { isLab, hoursToFinish } from "/plan/corp/data.js";
@@ -118,7 +118,7 @@ function salesFactor(business) {
 
 /**
  * The share of an industry's revenue a study adds, 0 when it adds none we price. Products sell under TA.II at a
- * price that falls with volume, so revenue goes with sqrt(production) (Division.ts:363-386); materials sell flat.
+ * price that falls with volume, so revenue goes with sqrt(production) (Division.ts:354-377); materials sell flat.
  * shelves: the industry's earners' finished product ratings (shelfGain), for the Capacity pair. at: data.js freshShare, busOutput,
  * stats (jobs.js divisionStats).
  */
@@ -146,11 +146,11 @@ export function studyGain(name, info, makesProducts, data = null, shelves = null
   if (isFiniteNumber(mults.storageMult) && power !== null) {
     gain += productionGain(Math.pow(mults.storageMult, power));
   }
-  // work: production is Ops^0.4 + Eng^0.3 (Division.ts:1004, the two terms taken equal). A product's TA.II revenue goes
-  // with sqrt(production x sales factor) (Division.ts:368-386), the sales factor b^0.26 + b/1e4 at b = 1 + Business
-  // output (Division.ts:1018-1022; unknown output: b^0.26). A material sells what it makes; its TA.II price carries the
-  // sales factor too (Division.ts:307-308, 368-385), left out as small. Every product developed after the study carries
-  // the lift in its rating and quality (Product.ts:130-197), live for `fresh` of the hours left
+  // work: production is Ops^0.4 + Eng^0.3 (Division.ts:981, the two terms taken equal). A product's TA.II revenue goes
+  // with sqrt(production x sales factor) (Division.ts:359-377), the sales factor b^0.26 + b/1e4 at b = 1 + Business
+  // output (Division.ts:995-999; unknown output: b^0.26). A material sells what it makes; its TA.II price carries the
+  // sales factor too (Division.ts:303-304, 359-376), left out as small. Every product developed after the study carries
+  // the lift in its rating and quality (Product.ts:128-195), live for `fresh` of the hours left
   const lift = jobLift(name, mults, stats);
   if (lift.some((value) => value !== 1)) {
     let sales = 1;
@@ -205,7 +205,7 @@ function regrown(ratePerH, hours, valueAt) {
 
 /**
  * The share of the paying division's quality a spend of `cost` points takes: quality scales with
- * 1 + rp^scienceFactor / 800 (Product.ts:149), at a pool of `rp`. `power`: what is lost goes with quality^power (a
+ * 1 + rp^scienceFactor / 800 (Product.ts:147), at a pool of `rp`. `power`: what is lost goes with quality^power (a
  * product's worth, PRODUCT_POWER).
  */
 export function pointLoss(rp, cost, scienceFactor, power = 1) {
@@ -225,12 +225,12 @@ export function pointLoss(rp, cost, scienceFactor, power = 1) {
 /**
  * Revenue a second lost while division `want` holds `cost` points fewer, as its points regrow (mem.researchRate), over the
  * hours left (ctx.hoursLeft), as office.js nextStudy prices the gain. A product division's points are read once, when a
- * product finishes (Product.ts:136-149): the shelf loses nothing, each later product its worth with quality^PRODUCT_POWER
+ * product finishes (Product.ts:134-147): the shelf loses nothing, each later product its worth with quality^PRODUCT_POWER
  * at its finish's pool (mem.devRate) less the spend, gone for good. A product steps down one shelf place a development,
  * the places' parts summing to one: it sells one development of the revenue. Development or hours unknown: the next
  * product's loss held over every hour.
  * A material's quality is read every cycle: its own sales go with
- * engineers / 90 + RP^science (Division.ts:677-679), and its quality also caps what is made from it: a material at
+ * engineers / 90 + RP^science (Division.ts:660-662), and its quality also caps what is made from it: a material at
  * min(own, input mean x sqrt(own)) (:681-682), a product's rating at min(rating, input mean x sqrt(rating)) (:930), the
  * other inputs at the market's quality 1. So a material's loss runs down the chain to every sale it reaches, over the
  * hours left (the mean as it regrows). Division means, a material's own input cap left out.

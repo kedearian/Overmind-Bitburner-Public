@@ -17,7 +17,7 @@ function positive(value) {
 }
 
 // Space this pass's bulk buys already claim, per warehouse. bulkPurchase refuses units x size past
-// size - sizeUsed at the moment of the buy (Actions.ts:342-351), and every buy before it in the pass
+// size - sizeUsed at the moment of the buy (Actions.ts:323-332), and every buy before it in the pass
 // raised sizeUsed, so each buy sizes to what the earlier ones left: inputs first, then the boosts.
 function binKey(division, city) {
   return `${division}/${city}`;
@@ -39,10 +39,10 @@ function claim(ctx, division, city, space) {
 
 /**
  * Units one office makes per second before inputs or room limit it.
- * getOfficeProductivity (Division.ts 991-1013): 0.05 * (ops^0.4 + eng^0.3) * (1 + mgmt /
+ * getOfficeProductivity (Division.ts 968-990): 0.05 * (ops^0.4 + eng^0.3) * (1 + mgmt /
  * (1.2 * (ops + eng + mgmt))), halved for a product. Times the boost multiplier, floored at
  * 1 (Division.ts 136), Smart Factories 1 + benefit * level (Corporation.ts 429, 445) and
- * the research multipliers (Division.ts 591-594, products 860-864; ResearchMap.ts 57, 142,
+ * the research multipliers (Division.ts 571-574, products 837-841; ResearchMap.ts 57, 142,
  * 182). An office with no production numbers yet answers 0: "not known".
  */
 export function rawProduction(office, prodMult, factoriesLevel, benefit, researched, forProducts) {
@@ -80,7 +80,7 @@ export function rawProduction(office, prodMult, factoriesLevel, benefit, researc
 
 /**
  * Input units one city burns per ten-second cycle, by name. PRODUCTION takes coefficient x
- * units made (Division.ts 614-620 materials, 888-894 products); a product line runs in every
+ * units made (Division.ts 600-607 materials, 867-873 products); a product line runs in every
  * city, so it counts once per finished product.
  */
 export function inputNeeds(industry, office, prodMult, factoriesLevel, benefit, researched, finishedProducts = 0) {
@@ -118,8 +118,8 @@ export function inputNeeds(industry, office, prodMult, factoriesLevel, benefit, 
 /**
  * Share of a full cycle (0..1) the warehouse has room for. PRODUCTION caps a material cycle
  * at free space / net unit size, where net = outputs less the inputs one unit eats
- * (Division.ts 600-611); a product weighs exactly its inputs (Product.ts 207-211), so its
- * net is 0 (Division.ts 879-886). Buying inputs past that steals the output's room and the
+ * (Division.ts 580-591); a product weighs exactly its inputs (Product.ts 205-209), so its
+ * net is 0 (Division.ts 856-863). Buying inputs past that steals the output's room and the
  * cycle shrinks, it never grows. Room counts the inputs already held as free (they are
  * what the cycle eats). Returns {scale, footprint, room}.
  */
@@ -181,11 +181,11 @@ export function inputFit(industry, materials, perCycle, warehouse, stored, margi
 // marketTaPrice: Market-TA.II without the research
 // ---------------------------------------------------------------------------------------
 //
-// SALE (Division.ts 336-446) with amount "MAX": the shelf offers stored / 10 a second
-// (line 337), the market takes D * m (lines 422-433), D the hidden product of quality,
+// SALE (Division.ts 326-446) with amount "MAX": the shelf offers stored / 10 a second
+// (line 331), the market takes D * m (lines 409-417), D the hidden product of quality,
 // demand, competition, business staff, adverts and sales bots, m = 1 up to mp + ml and
-// (ml / (p - mp))^2 above (helpers.ts 133-153). Sold = min of the two; actualSellAmount
-// is per second (line 444). Above the limit D * m = K / (p - mp)^2 with K = D * ml^2, and
+// (ml / (p - mp))^2 above (helpers.ts 167-187). Sold = min of the two; actualSellAmount
+// is per second (line 442). Above the limit D * m = K / (p - mp)^2 with K = D * ml^2, and
 // in the flat range D * m = D = K / ml^2. So K is the one number: the clearing price is
 // mp + sqrt(K / offer), offer = stored / 10 + what reaches the shelf (production less exports) for the next sale.
 //
@@ -199,7 +199,7 @@ export function inputFit(industry, materials, perCycle, warehouse, stored, margi
 // x1.3 a minute at every real K. CLIMB creeps in a row with no stock left: the K was only a floor, back to blind.
 // A full shelf that sold nothing: K shrinks (DROP). An empty shelf that sold nothing says
 // nothing: state kept. The sale is read against the mp the price was set at (pricedAtMarket): the
-// market moves at START (Division.ts 236), after the sale it priced.
+// market moves at START (Division.ts 232), after the sale it priced.
 
 const FIRST_ML = 3; // first material probe: mp + 3 x limit
 const FIRST_X = 3; // first product probe: 3 x production cost
@@ -307,7 +307,7 @@ export function marketTaPrice(prev, obs) {
       crept = true;
     }
   }
-  // What reaches the shelf by the next sale: production less what EXPORT ships first (Division.ts:722-803). The
+  // What reaches the shelf by the next sale: production less what EXPORT ships first (Division.ts:705-780). The
   // stock balance of the last cycle reads it: stored now = stored then + 10 x inflow - 10 x sold. The balance spans
   // one cycle only when one passed; after several the last measured inflow stands.
   let inflow = production;
@@ -339,7 +339,7 @@ export function marketTaPrice(prev, obs) {
     price = mp + firstOver;
   }
   // Every price up to the limit sells the same D: never under it where it is known. Unless the limit cannot clear the
-  // stock (production over D, or more stock than a cycle of D): under mp the sale grows as mp / p (helpers.ts 149-151),
+  // stock (production over D, or more stock than a cycle of D): under mp the sale grows as mp / p (helpers.ts 183-185),
   // revenue D x mp either way, so the backlog sells at mp x D / offer and frees the warehouse, never under the unit
   // input cost (obs.floor): such a sale loses on every unit
   let demand = 0;
@@ -541,7 +541,7 @@ export function supplySection(ctx) {
         mem.marketTaTwoSetAt[key] = now;
       }
       // Our TA.II every pass until the research owns the job. A material's limit is
-      // quality / baseMarkup (Material.ts 85-87), so it is known and floors the price.
+      // quality / baseMarkup (Material.ts 83-85), so it is known and floors the price.
       if (ctx.customTa && !ta2 && numberOrZero(material.marketPrice) > 0) {
         const baseMarkup = materialField(table, name, "baseMarkup");
         const outputs = Math.max(1, valueOrIfFalsy(want.data.producedMaterials, []).length); // one production unit makes one of each output
@@ -724,9 +724,9 @@ export function shipSection(ctx) {
 }
 
 // ---------------------------------------------------------------------------------------
-// Standing buys: buyMaterial charges every cycle with no funds check (Division.ts:509-519). The lobe sets none of its
+// Standing buys: buyMaterial charges every cycle with no funds check (Division.ts:489-499). The lobe sets none of its
 // own (inputs and boosts go by bulkPurchase); under Smart Supply the game writes a required material's buyAmount itself
-// every PURCHASE (Division.ts:497-499, :578), so that one is neither ours to zero nor a standing buy to report.
+// every PURCHASE (Division.ts:477-479, :558), so that one is neither ours to zero nor a standing buy to report.
 // ---------------------------------------------------------------------------------------
 
 /** A bulk buy or a standing buy over 0: the supply actions a pause or an unwatched pass drops. */

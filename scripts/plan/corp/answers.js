@@ -53,7 +53,7 @@ export function payoutHoldReason(info) {
   return null;
 }
 
-/** The game's bribe bar (Constants.ts bribeThreshold): a corp valued under it bribes no one (Actions.ts:644). */
+/** The game's bribe bar (Constants.ts bribeThreshold): a corp valued under it bribes no one (Actions.ts:623). */
 export function bribeValuationFloor(corpConstants) {
   const constants = valueOrIfFalsy(corpConstants, {});
   return numberOrZero(valueOrIfFalsy(constants.bribeThreshold, 100e12));

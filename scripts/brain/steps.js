@@ -17,11 +17,11 @@ export const BLACK_OPS_COUNT = 21; // GAME: the Bladeburner black op count (data
 /** Per-BitNode facts: the route, and the few numbers a rule reads per node (rules.js). Absent: factions route. */
 export const BITNODE_FACTS = {
   3: { corpFree: true }, // GAME: BN3 founds the corp on seed money
-  // GAME BitNode.tsx:770-799: BN8 pays $0 for hacking, crime, work, infiltration and hacknet: the market is the earner;
+  // GAME BitNode.tsx:763-792: BN8 pays $0 for hacking, crime, work, infiltration and hacknet: the market is the earner;
   // after 4S the whole bank rides the book, raised for a purchase (orders.js bookRaise)
   8: { market: true, stock: 1 },
   10: { waitSleeves: true }, // the Eye's WAIT SLEEVES holds the breach in BN10 only
-  15: { route: "maze" }, // GAME FactionHelpers.tsx:205: BN15's Daedalus never sells The Red Pill; the fifth labyrinth pays it
+  15: { route: "maze" }, // GAME FactionHelpers.tsx:212: BN15's Daedalus never sells The Red Pill; the fifth labyrinth pays it
 };
 
 /** The node order, [BitNode, level]. 12 repeats after the list. */
@@ -277,7 +277,7 @@ export function isSleeveHoldNode(world) {
 }
 
 /** BN8 before the 4S TIX API: the bank is held for 4S (TIX is free in
- * BN8, Prestige.ts:164-167): it rides the book, no other spender takes it, no gain install. */
+ * BN8, Prestige.ts:162-165): it rides the book, no other spender takes it, no gain install. */
 export function bankHeldFor4S(world) {
   if (bitNodeFacts(world).market !== true) {
     return false;
@@ -319,9 +319,9 @@ export function corpPaysDividends(world) {
 /** The systems this node has, from SF, node and BitNode options (GAME). */
 export function systemsOf(world) {
   return {
-    corp: hasBitNodeSystem(world, 3) && !optionOf(world, "disableCorporation") && corpPaysDividends(world), // GAME helpers.ts:40
+    corp: hasBitNodeSystem(world, 3) && !optionOf(world, "disableCorporation") && corpPaysDividends(world), // GAME Corporation/helpers.ts:74
     gang: nodeNumber(world) === 2 && !optionOf(world, "disableGang"), // BN2 forms it free; elsewhere -54,000 karma takes 17-19 h, longer than a node
-    // the node has Bladeburner (GAME PlayerObjectBladeburnerMethods.ts:6-8; BN8 BladeburnerRank 0 refuses the join). No node's
+    // the node has Bladeburner (GAME PlayerObjectBladeburnerMethods.ts:7-9; BN8 BladeburnerRank 0 refuses the join). No node's
     // route plays it (BN6 and BN7 play factions); only the Eye's ROUTE force takes the blade route
     blade: (hasBitNodeSystem(world, 6) || hasBitNodeSystem(world, 7)) && !optionOf(world, "disableBladeburner") && multOf(world, "BladeburnerRank") > 0,
   };
@@ -450,7 +450,7 @@ export function hackingLevel(world) {
 
 // ---- the level gate ------------------------------------------------------------------------------------
 
-const DAEDALUS_HACK = 2500; // GAME FactionInfo.tsx:141-145: the Daedalus invite's level leg: hacking 2500,
+const DAEDALUS_HACK = 2500; // GAME FactionInfo.tsx:140-144: the Daedalus invite's level leg: hacking 2500,
 const DAEDALUS_COMBAT = 1500; // or every combat stat 1500
 
 function skillLevel(world, skill) {
@@ -483,7 +483,7 @@ export function waitsOnLevel(step, world) {
 
 /** The level gate L comes before a new cycle would reach it. A new cycle
  * repeats this one's climb x the gain g, so it is at L when this one is at L / g. Hold only at L / g or past it, with the exp L needs
- * (GAME skill.ts, Person.ts:60: the player's mult, IPvGO bonus in it, x the node's) at most twice the exp held (an install sets it to 0).
+ * (GAME skill.ts, Person.ts:59: the player's mult, IPvGO bonus in it, x the node's) at most twice the exp held (an install sets it to 0).
  * No L, or no climb in the float range: false, the bar decides. */
 export function climbHold(step, world, gain) {
   if (!waitsOnLevel(step, world)) {
@@ -588,7 +588,7 @@ export function expNeededAfterInstall(step, world, gain) {
   return expForSkill(levelToReach, hackMult * nodeMultiplier(world, "HackingLevelMultiplier") * gain / (1 + bonus / 100));
 }
 
-/** The IPvGO bonus scale: the node's GoPower, times 2 with SF14 at any level (GAME Go/effects/effect.ts:18). */
+/** The IPvGO bonus scale: the node's GoPower, times 2 with SF14 at any level (GAME Go/effects/effect.ts:19). */
 export function goBonusScale(world) {
   let sourceFileScale = 1;
   if (sourceFileLevel(world, 14) > 0) {
@@ -598,7 +598,7 @@ export function goBonusScale(world) {
 }
 
 /** With SF14: the mult the next daemon win brings,
- * (1 + b') / (1 + b). GAME Go/effects/effect.ts:17-22: b = ln(P + 1) (P + 1)^0.3 x 0.002 x 2 (the daemon's power, Go/Constants.ts)
+ * (1 + b') / (1 + b). GAME Go/effects/effect.ts:18-23: b = ln(P + 1) (P + 1)^0.3 x 0.002 x 2 (the daemon's power, Go/Constants.ts)
  * x GoPower x 2 (SF14), P the node power, read back from the live bonus b; a game adds the cycle's mean so far, P / games (every
  * game adds power, a loss too, GAME Go/boardAnalysis/scoring.ts:86; an install
  * wipes both, GAME Go.ts:39-43). 1 without SF14 (goHold's per-game rule decides there), before a win, or with the lobe away. */

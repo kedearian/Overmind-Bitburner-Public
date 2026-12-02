@@ -10,7 +10,7 @@ import {
 
 // A black op runs once the low end of its success range reaches this bar.
 export const BLACKOP_BAR = 0.5;
-// The percent of the gap to the true population one success closes (Bladeburner.ts:803-820). Tracking closes a count of
+// The percent of the gap to the true population one success closes (Bladeburner.ts:801-818). Tracking closes a count of
 // 100 to 1000 only, so it is left out.
 const ESTIMATE_PERCENT = { Investigation: 0.4, "Undercover Operation": 0.8 };
 const FIELD_ANALYSIS_S = 30; // data/GeneralActions.ts
@@ -50,11 +50,11 @@ function couldKill(action, hp) {
  *   analysis (the percent one Field Analysis moves the estimate, actions.js analysisPercent),
  *   actions: [{name, count, chance, chanceCalm (at the chaos one Diplomacy leaves), seconds, staminaCost, rankGain, rankLoss,
  *   growth (the mean count growth of one period; never `grow`: the name bills ns.grow), damage (actions.js damageOf)}],
- *   hp (the player's HP, given only while the body runs infiltration: at 0 the hospital cancels the run, Infiltration.ts:82-88)}.
+ *   hp (the player's HP, given only while the body runs infiltration: at 0 the hospital cancels the run, Infiltration.ts:81-87)}.
  */
 export function chooseAction(situation) {
   // 1. Rest under half the tank, up to 90%. The stamina penalty starts under 50% (Bladeburner.ts:167). Every rest is the
-  // Chamber, which gives 2 HP and 1% of the tank each 60 s (Bladeburner.ts:1199-1204, Constants.ts:51-52). HP refills
+  // Chamber, which gives 2 HP and 1% of the tank each 60 s (Bladeburner.ts:1197-1202, Constants.ts:51-52). HP refills
   // nowhere else but a hospital or an install.
   let restShare = 0.5;
   if (situation.resting) {
@@ -104,7 +104,7 @@ export function chooseAction(situation) {
   if (situation.chaos > 50 && (calm - rate) * 3600 > 60 * rate) {
     return { name: "Diplomacy" };
   }
-  // 5. Incite Violence adds 3 minutes of growth to all nine counts for 60 s (Bladeburner.ts:1221-1227). Only an empty
+  // 5. Incite Violence adds 3 minutes of growth to all nine counts for 60 s (Bladeburner.ts:1219-1225). Only an empty
   // count gains, valued as what its action pays over the same seconds spent on the best stocked one.
   let incite = 0;
   for (const action of situation.actions) {

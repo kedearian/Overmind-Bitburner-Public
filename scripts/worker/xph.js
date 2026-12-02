@@ -1,5 +1,5 @@
 // worker/xph.js: hack forever for hacking exp on a reseeded prey (plan/hgw/hackloop.js); exits when its
-// generation changes. 1.7 GB (base 1.6, hack 0.1). A hack pays the full exp unless it drains $0 (NetscriptHelpers.tsx:585):
+// generation changes. 1.7 GB (base 1.6, hack 0.1). A hack pays the full exp unless it drains $0 (NetscriptHelpers.tsx:651):
 // 1-thread grows (worker/xpg.js) refill the prey between landings, and one loop a prey, so no two loops race for its money.
 // Args (target, gen, port, id): as worker/xp.js. No imports.
 

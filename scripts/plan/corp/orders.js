@@ -572,7 +572,7 @@ export function lobeOrder(orderInput) {
 
 /**
  * No buy runs unwatched: while the brain is away, every boost and input buy
- * leaves the pass and every standing buy goes back to 0 (buyMaterial charges with no funds check, Division.ts:509-519).
+ * leaves the pass and every standing buy goes back to 0 (buyMaterial charges with no funds check, Division.ts:489-499).
  */
 function guardBuys(actions, snap, on, table = null) {
   if (!on) {

@@ -1,6 +1,6 @@
 // plan/hgw/hackloop.js: the hack loop exp farm: looping hacks on reseeded prey.
 // A successful script hack pays the full exp x threads in a quarter of the weaken time, and a quarter only when it
-// drains $0 (NetscriptHelpers.tsx:563-587); a 1-thread grow on a $0 prey adds $1 first (Server/formulas/grow.ts:46), so the
+// drains $0 (NetscriptHelpers.tsx:629-653); a 1-thread grow on a $0 prey adds $1 first (Server/formulas/grow.ts:46), so the
 // next hack drains > 0 and pays in full; a hack's fortify is 0.002 x min(threads, ceil(1/percent)) (:613), flat in threads.
 // Shape: ONE hack loop (worker/xph.js, one host block) a prey, the best prey first: two loops on one prey land at random
 // phases and the second finds $0 (slot-locking them loses ~45% to security drift, tools/test-hgw-hackloop.mjs).
@@ -71,7 +71,7 @@ export function hackLoopRate(server, ctx, budget) {
     else {
       reseeds = 1;
     }
-    // fortify a second: chance of the landings each T/4; a 1-thread grow on short money fortifies 0.004 (ServerHelpers.ts:207-211)
+    // fortify a second: chance of the landings each T/4; a 1-thread grow on short money fortifies 0.004 (ServerHelpers.ts:209-213)
     const hackPart = (chance * hackFortify(threads, percent)) / (weakenSeconds / 4);
     const growPart = (reseeds * GROW_FORTIFY_AMOUNT) / (0.8 * weakenSeconds);
     repair = Math.ceil((HOLD_X * weakenSeconds * (hackPart + growPart)) / weakenAmount);

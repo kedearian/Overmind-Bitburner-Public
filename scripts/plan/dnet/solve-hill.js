@@ -6,7 +6,7 @@ import { MODEL } from "/plan/dnet/solve-data.js";
 import { addGuess } from "/plan/dnet/solve-hint.js";
 
 const HANDLERS = {};
-// Side hills peak under 7,530 m (10,000 - 2,600 x 0.95, authentication.ts:215-238): above this we stand on
+// Side hills peak under 7,530 m (10,000 - 2,600 x 0.95, authentication.ts:216-239): above this we stand on
 // the main hill. Its curve inverts exactly only inside the 3% band, where the game draws it alone; the band
 // is 0.3 w wide at the low end of a decade, and 9,150 m is the main hill 0.3 w out.
 const MAIN = 7600;

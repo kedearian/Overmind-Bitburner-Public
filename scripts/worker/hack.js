@@ -1,7 +1,7 @@
 // worker/hack.js: one hack, then exit. 1.75 GB (base 1.6, hack 0.10, getHackTime 0.05).
 // Args (target, landing, id, index, mkt): the HGW lobe's adoptRunning rebuilds its flight
 // from these, so the order is a contract. `landing` > 1e12 is an epoch ms: the duration is
-// read here, in the same call that fixes it (NetscriptHelpers.tsx:544), so it lands exact.
+// read here, in the same call that fixes it (NetscriptHelpers.tsx:610), so it lands exact.
 // A smaller number is a plain additionalMsec. mkt = 1 nudges the prey's stock (BN8 push).
 // No money check: the fraction cap bounds the strike.
 

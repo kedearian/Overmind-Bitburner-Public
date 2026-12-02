@@ -1,5 +1,5 @@
 // plan/corp/welfare.js: tea, parties and interns, each priced in the office's revenue. Pure, 0 GB.
-// The game takes tea and parties straight out of funds (Actions.ts:403-423), never through `expenses`, so the
+// The game takes tea and parties straight out of funds (Actions.ts:384-404), never through `expenses`, so the
 // profit we read never sees them.
 // Office mechanics (OfficeSpace.ts:77-111): from 9 employees energy and morale scale by
 // performanceMultiplier = 1 + 0.002 x min(1/9, interns/n - 1/9) x 9 a cycle (0.998 with no interns, 1 at one intern in nine),

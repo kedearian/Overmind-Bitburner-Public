@@ -1,7 +1,7 @@
 // plan/hgw/exp.js: which verb on which server pays the most hacking exp per GB-second.
 // Used by the exp lend (opener and level bars). Exp per thread is
 // (3 + 0.3 baseSec) x mults (Hacking.ts:30-37); a script hack pays it on success and a
-// quarter on failure or on $0 (NetscriptHelpers.tsx:563-603); grow and weaken pay it in
+// quarter on failure or on $0 (NetscriptHelpers.tsx:629-669); grow and weaken pay it in
 // full. Times: hack T/4, grow 0.8 T, weaken T (Hacking.ts:61-95). Each verb is priced
 // with the weaken threads that repair the security it adds, so the rate holds wave after
 // wave. Pure: hosts come in with weakenMs read by the lobe at current security, and rateMs
@@ -63,7 +63,7 @@ export function verbRate(verb, server, ctx) {
       valueOrIfMissing(ctx.intelligence, 0),
     );
     // pieces fill largest first: one of n1 threads with n1 x percent >= 1 takes all the money,
-    // every later piece hacks $0 (NetscriptHelpers.tsx:586); n1 below that leaves money for all
+    // every later piece hacks $0 (NetscriptHelpers.tsx:652); n1 below that leaves money for all
     const percent = hackPercent(
       security,
       server.hackingNeeded,
@@ -83,7 +83,7 @@ export function verbRate(verb, server, ctx) {
     }
     verbSeconds = weakenSeconds / 4;
     gb = EXP_GB.hk;
-    // a success fortifies 0.002 x min(threads, ceil(1/percent)) per process, $0 drained or not (NetscriptHelpers.tsx:569, 613)
+    // a success fortifies 0.002 x min(threads, ceil(1/percent)) per process, $0 drained or not (NetscriptHelpers.tsx:635, 679)
     let fortifyShare = 1;
     if (percent > 0 && firstPieceThreads > 0) {
       fortifyShare = Math.min(1, Math.ceil(1 / percent) / firstPieceThreads);

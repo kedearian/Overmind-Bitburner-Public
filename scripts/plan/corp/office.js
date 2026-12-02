@@ -419,7 +419,7 @@ export function growthSection(ctx) {
 /** G. Research, one per division per pass. */
 export function studySection(ctx) {
   const { configuration: cfg, table } = ctx;
-  // a research bought by one division lands in every division of its industry (Actions.ts:526-529): the thresholds
+  // a research bought by one division lands in every division of its industry (Actions.ts:507-510): the thresholds
   // read the industry's pooled points and the richest division pays
   // points never pool: each division pays from its own, so each buys a different study this pass
   if (!ctx.shop) {
@@ -462,7 +462,7 @@ export function studySection(ctx) {
   }
   const hoursLeft = numberOrZero(ctx.hoursLeft);
   for (const [industry, group] of byIndustry) {
-    // an earner's study lands in the industry's lab's queue anyway (Actions.ts:526-529): its gain counts only for the hours
+    // an earner's study lands in the industry's lab's queue anyway (Actions.ts:507-510): its gain counts only for the hours
     // it comes ahead of the lab's turn (lab.js labPlan wait), while the points it spends are lost over every hour
     const wait = valueOrIfFalsy(valueOrIfFalsy(valueOrIfFalsy(ctx.labs, {})[industry], {}).wait, {});
     let lead = null;

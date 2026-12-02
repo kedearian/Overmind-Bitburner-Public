@@ -1,10 +1,10 @@
 // plan/corp/jobs.js: a product division's main office job split, from the game's product formulas, not a
 // fixed split. The main office's output by job during development is the
-// product's creationJobFactors (Product.ts:109-133): quality and every stat are weighted sums of them times the
-// balance mult (Product.ts:139-187), the rating weighs the stats by industry, and the markup divides by the
-// business + management share (Product.ts:195-197). Under Market-TA.II revenue goes with markupLimit = rating /
+// product's creationJobFactors (Product.ts:107-131): quality and every stat are weighted sums of them times the
+// balance mult (Product.ts:137-185), the rating weighs the stats by industry, and the markup divides by the
+// business + management share (Product.ts:193-195). Under Market-TA.II revenue goes with markupLimit = rating /
 // markup and sqrt of the sale volume (rating^0.65), so a product is worth rating^1.325 x quality^0.65 x share.
-// Development speed is (Eng^0.34 + Ops^0.2) x (1 + Mgmt / 1.2 total) (Product.ts:118-120). Pure, 0 GB.
+// Development speed is (Eng^0.34 + Ops^0.2) x (1 + Mgmt / 1.2 total) (Product.ts:116-118). Pure, 0 GB.
 
 import { UPGRADE_NAMES, CORP_CYCLE_SECONDS, paidInMoney } from "/plan/corp/data.js";
 import { numberOrZero, valueOrIfFalsy } from "/core/helpers.js";
@@ -14,7 +14,7 @@ const DEV_W = 0.5; // weight of development speed: a faster product is a newer o
 const STEP = 0.05; // the split grid
 const BUS_PROD = 10; // a business seat's output
 const STATS = {
-  // per job: [Ops, Eng, Bus, Mgmt, R&D] (Product.ts:145-187)
+  // per job: [Ops, Eng, Bus, Mgmt, R&D] (Product.ts:143-185)
   quality: [0.02, 0.1, 0.02, 0.05, 0.05],
   performance: [0.02, 0.15, 0.02, 0.02, 0.02],
   durability: [0.05, 0.05, 0.05, 0.02, 0.08],
@@ -51,7 +51,7 @@ export function productWorth(fractions, weights, seatCount) {
   const engineers = fractions[1] * seatCount;
   const management = fractions[3] * seatCount;
   const devSpeed = (Math.pow(engineers, 0.34) + Math.pow(operations, 0.2)) * (1 + management / (1.2 * Math.max(1e-9, operations + engineers + management)));
-  // business seats also sell in their own city: (1 + business output)^0.26 (Division.ts:1018-1021), one city of six,
+  // business seats also sell in their own city: (1 + business output)^0.26 (Division.ts:995-998), one city of six,
   // against a tenth-business office (output a seat counted at BUS_PROD)
   function businessSales(part) {
     return Math.pow(1 + part * seatCount * BUS_PROD, 0.26);
@@ -174,7 +174,7 @@ export function developmentMinuteValue(paidInCapital) {
 /**
  * Minutes of corp cycles a product at `progress` still needs in an office whose output by job is `by`
  * (employeeProductionByJob), each job's output times lift[o|e|m]: 0.01 x (E^0.34 + O^0.2) x (1 + M / 1.2 (E + O + M))
- * a cycle (Product.ts:118-124). Infinity when the office makes nothing.
+ * a cycle (Product.ts:116-122). Infinity when the office makes nothing.
  */
 export function developmentMinutesLeft(by, progress, lift = { operationsLift: 1, engineerLift: 1, managementLift: 1 }) {
   const operations = numberOrZero(by.Operations) * lift.operationsLift;

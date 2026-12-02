@@ -15,7 +15,7 @@ import { entryGateWithout4S, stopFraction, heldFraction, recordStop, stopTimeFor
 import { COMMISSION, TICK_SECONDS, CYCLE_TICKS, kindKey, kindReturns, trendSide, choosePushSide, shortRearmDue, measurePush, pushIntents, pushWorth, heldRows, pickPromoteTarget, promoteBoost } from "/lobe/stock/book.js";
 import { isFiniteNumber, numberOrZero, valueOrIfFalsy, valueOrIfMissing } from "/core/helpers.js";
 
-const PROMO_MAX = 4; // GAME DarkNet/effects/effects.ts:197-201: a promotion multiplies a stock's volatility up to this
+const PROMO_MAX = 4; // GAME DarkNet/effects/effects.ts:218-222: a promotion multiplies a stock's volatility up to this
 
 /** The number rounded to three places, or null when it is not finite. */
 function roundTo3(value) {

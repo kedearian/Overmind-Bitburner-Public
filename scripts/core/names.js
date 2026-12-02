@@ -4,24 +4,24 @@
 // Enum KEYS never reach a script; compare display VALUES. Imports nothing, 0 GB.
 
 /** Augs the code names directly (Augmentation/Enums.ts). CONGRUITY_IMPLANT lives here once. */
-export const CONGRUITY_IMPLANT = "violet Congruity Implant"; // Enums.ts:93, entropy cure, gangs never sell it
+export const CONGRUITY_IMPLANT = "violet Congruity Implant"; // Enums.ts:94, entropy cure, gangs never sell it
 export const AUGS = {
   NEUROFLUX: "NeuroFlux Governor", // Enums.ts:2
-  RED_PILL: "The Red Pill", // Enums.ts:69
+  RED_PILL: "The Red Pill", // Enums.ts:70
   CONGRUITY: CONGRUITY_IMPLANT,
-  CASHROOT: "CashRoot Starter Kit", // Enums.ts:84
-  NEURORECEPTOR: "Neuroreceptor Management Implant", // Enums.ts:43, focus-free work
-  NEUROLINK: "BitRunners Neurolink", // Enums.ts:79
-  SHADOW_SIMULACRUM: "The Shadow's Simulacrum", // Enums.ts:53
-  BLADE_SIMULACRUM: "The Blade's Simulacrum", // Enums.ts:123, blade beside our work
-  CIRCADIAN: "Unstable Circadian Modulator", // Enums.ts:81
-  STANEK_GENESIS: "Stanek's Gift - Genesis", // Enums.ts:126
-  STANEK_AWAKENING: "Stanek's Gift - Awakening", // Enums.ts:127
-  STANEK_SERENITY: "Stanek's Gift - Serenity", // Enums.ts:128
-  WKS_HARMONIZER: "SoA - phyzical WKS harmonizer", // Enums.ts:147
+  CASHROOT: "CashRoot Starter Kit", // Enums.ts:85
+  NEURORECEPTOR: "Neuroreceptor Management Implant", // Enums.ts:44, focus-free work
+  NEUROLINK: "BitRunners Neurolink", // Enums.ts:80
+  SHADOW_SIMULACRUM: "The Shadow's Simulacrum", // Enums.ts:54
+  BLADE_SIMULACRUM: "The Blade's Simulacrum", // Enums.ts:124, blade beside our work
+  CIRCADIAN: "Unstable Circadian Modulator", // Enums.ts:82
+  STANEK_GENESIS: "Stanek's Gift - Genesis", // Enums.ts:127
+  STANEK_AWAKENING: "Stanek's Gift - Awakening", // Enums.ts:128
+  STANEK_SERENITY: "Stanek's Gift - Serenity", // Enums.ts:129
+  WKS_HARMONIZER: "SoA - phyzical WKS harmonizer", // Enums.ts:148
 };
 
-/** Shadows of Anarchy infiltration augs (Enums.ts:139-147). */
+/** Shadows of Anarchy infiltration augs (Enums.ts:140-148). */
 export const SHADOWS_OF_ANARCHY_AUGS = [
   "SoA - Might of Ares",
   "SoA - Wisdom of Athena",
@@ -160,7 +160,7 @@ export function workTypes(faction) {
   }
   return letters.split("").map((letter) => WORK_BY_LETTER[letter]);
 }
-/** A corp bribe takes only a faction that offers work (Corporation/Actions.ts:660, the Bribe Factions menu's filter); membership is the caller's check. */
+/** A corp bribe takes only a faction that offers work (Corporation/Actions.ts:639, the Bribe Factions menu's filter); membership is the caller's check. */
 export function isBribable(faction) {
   if (typeof faction !== "string") {
     return false;

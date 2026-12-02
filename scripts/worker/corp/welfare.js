@@ -11,7 +11,7 @@ import { numberOrIfFalsy } from "/core/helpers.js";
 
 const FROM = "worker:corp-welfare";
 
-// The game refuses without a throw (no funds, or the office is already served: Actions.ts:403-423): false and 0
+// The game refuses without a throw (no funds, or the office is already served: Actions.ts:384-404): false and 0
 // are failed ops, so the lobe never counts them paid.
 function landed(value, what) {
   if (!value) {

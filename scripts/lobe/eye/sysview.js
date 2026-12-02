@@ -581,7 +581,7 @@ export function mergeSystems(plan, reports, now = Date.now()) {
 // per leg (GAME StockMarket/data/Constants.ts:12); an import would add a file to the Eye's closure
 const COMMISSION = 100e3;
 // the source a held symbol was first bought on (lobe/stock/core.js firstKind, kept across a restart). None of ours: a
-// long at average price 0 is a dark net gift (GAME DarkNet/effects/cacheFiles.ts:115 adds shares, never the price;
+// long at average price 0 is a dark net gift (GAME DarkNet/effects/cacheFiles.ts:135 adds shares, never the price;
 // a buy always sets it), anything else unknown (a manual buy)
 const SOURCE = { filter: "bayes", natural: "4s", push: "push" };
 

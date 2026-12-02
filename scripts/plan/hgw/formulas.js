@@ -81,7 +81,7 @@ export function hackChance(security, required, level, chanceMult = 1, intelligen
 
 /**
  * calculateHackingTime (Hacking.ts:61-95) in ms: 5 (2.5 req sec + 500) / (L + 50) seconds
- * over the speed mults. Fixed at the call (NetscriptHelpers.tsx:544), read it at dispatch.
+ * over the speed mults. Fixed at the call (NetscriptHelpers.tsx:610), read it at dispatch.
  */
 export function hackTimeMs(required, security, level, speedMult = 1, nodeSpeed = 1, intelligence = 0) {
   let skill = Number(level);

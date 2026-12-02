@@ -4,7 +4,7 @@
 // times, never delays: each reads its own duration in the call that fixes it.
 // Rules: a 3-leg batch counts 3 execs, not 4; harvest runs on the brain's
 // harvestByAt and nothing lands after it; exp weakens on a prepping prey are committed.
-// Gotcha: a hack split over hosts compounds (NetscriptHelpers.tsx:566-584): keep it whole.
+// Gotcha: a hack split over hosts compounds (NetscriptHelpers.tsx:632-650): keep it whole.
 
 import { coreBonus, weakenPerThread, growFortify, hackFortify, growthLog, growMoney, HACK_TIME_RATIO } from "/plan/hgw/formulas.js";
 import { planPrep, planTopUp, moneyPhase, desyncReason, nextAnchor, batchLandings, prepLandings, worstWeakenTime, slowPrepsToReplace } from "/plan/hgw/prep.js";

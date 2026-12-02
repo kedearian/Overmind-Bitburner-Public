@@ -10,7 +10,7 @@ import {
   DAEDALUS, CASINO_CAP, bankHeldFor4S, stanekAction, systemsOf, bitNodeFacts, installedCount, daedalusAugsNeeded,
   lobeState, isSleeveHoldNode, fourSCost, hoursLeft, nodeHours, paceHours, dividendUnread,
 } from "/brain/steps.js";
-import { LAB_AUGS, LAB_TABLE, THREAD_AUG, currentLabName } from "/plan/dnet/data.js";
+import { LAB_AUGS, LAB_TABLE, THREAD_AUG, currentLabName, labPaysPill } from "/plan/dnet/data.js";
 import { LOCATIONS, INFIL_DEFAULTS as INFIL, FARE_FLOAT, rawDifficulty, overCap, statSum } from "/plan/infil/targets.js";
 import { COMMISSION } from "/plan/stock/no4s.js";
 import { fieldIfTruthy, numberOrZero, fieldOfOrEmpty } from "/core/helpers.js";
@@ -175,7 +175,7 @@ function graftStep(step) {
 
 /** The lab the maze walks next (GAME labyrinth.ts: the lab after the installed maze augs). */
 function nextLab(world) {
-  const labName = currentLabName(installedNames(world), fieldIfTruthy(world.node, "bitNodeNumber"), true);
+  const labName = currentLabName(installedNames(world), fieldIfTruthy(world.node, "bitNodeNumber"), labPaysPill(fieldIfTruthy(world.node, "mults")));
   return LAB_TABLE[labName];
 }
 
@@ -299,7 +299,7 @@ const DOOR_S = 225; // a favor install and the rejoin; SEQ_S is the press alone
  * Faction/formulas/donation.ts:9, the node's work multiplier inside). Direct A / rho; by the door d / rho + DOOR_S + A / (rho + q):
  * the door wins when A > (d + DOOR_S x rho) x (1 + rho / q). No income read yet: A > d, and no rate read counts rho 0, the same test.
  * A corp that can bribe the faction (corpBribe) pays rep with no door, so its flow counts in rho on both paths, not in q: its profit a second
- * over $1e9 a rep (GAME Corporation/Actions.ts:667). */
+ * over $1e9 a rep (GAME Corporation/Actions.ts:646). */
 function doorPays(world, faction, need, door) {
   const workRate = doorRate(world, faction);
   const boughtRate = Number(fieldOfOrEmpty(world.feats, "incomeTop")) / dollarsPerRep(world);
@@ -384,7 +384,7 @@ function pillRep(world, table) {
   return Infinity;
 }
 
-/** The faction that sells The Red Pill for rep on this node: Daedalus, else the gang's faction (BN2, GAME FactionHelpers.tsx:180), else
+/** The faction that sells The Red Pill for rep on this node: Daedalus, else the gang's faction (BN2, GAME FactionHelpers.tsx:187), else
  * another faction that sells it (factionSells), else null, as in BN15, where the labyrinth pays it. Null too once the pill is queued or
  * owned: no rep is owed for it. */
 function pillSeller(world, table) {
@@ -415,7 +415,7 @@ const GANG_PILL_S = 3600; // the longest climb to the pill that holds a gain ins
  * cost more time than the gain saves on that rest: ask / after - left > left x (1 - 1/gain), left = (ask - have) / rate. The install
  * wipes the rep and banks it as favor (GAME Faction.ts:77-85, favor.ts addRepToFavor), so the climb after it runs at
  * after = rate x (1 + favor' / 100) / (1 + favor / 100). rate: the gang lobe's respect a second x faction_rep x (1 + favor / 100) / 75
- * (GAME Gang.ts:150-155); no rate, no hold. */
+ * (GAME Gang.ts:156-160, Gang/formulas/formulas.ts:34-37); no rate, no hold. */
 function gangNear(world, table, gain) {
   const faction = gangFaction(world);
   let gangRow = fieldOfOrEmpty(world.factions, faction);
@@ -452,7 +452,7 @@ function gangNear(world, table, gain) {
   return ask / after - left > left * (1 - 1 / gain);
 }
 
-const BN8_START = 250e6; // GAME Prestige.ts:38, :162: BN8's install resets cash to $250m
+const BN8_START = 250e6; // GAME Prestige.ts:39, :160: BN8's install resets cash to $250m
 
 /** BN8 after 4S: an install's cost in seconds, the bank's regrow on the book alone (augs do not lift it) from $250m plus the
  * casino win the install gets (casinoDue after each install: the $10b cap in about 2 min): ln(bank /
@@ -880,7 +880,7 @@ export function gangFaction(world) {
   return null;
 }
 
-/** The faction offers `name` (GAME FactionHelpers.tsx:172-208 getFactionAugmentationsFiltered). The gang's faction: no special
+/** The faction offers `name` (GAME FactionHelpers.tsx:179-215 getFactionAugmentationsFiltered). The gang's faction: no special
  * aug (NeuroFlux included) nor the Congruity Implant (:178), The Red Pill in BN2 only, every aug more than one faction sells, its own, and the single-faction
  * rest only where GangUniqueAugs is 1 (below 1 a seeded draw picks them: not modelled, so not counted). BN15's Daedalus never
  * sells The Red Pill (the fifth labyrinth pays it). NeuroFlux: every faction but three. Else the faction's own list. */
@@ -2054,7 +2054,7 @@ export function bribeToAsk(world, target) {
 }
 
 /** The bribe the brain counts on (bribeToAsk), only while the corp report says the game's bribe gate is open (its bribeOpen:
- * the valuation at or over the bar, Actions.ts:644); unread, none. */
+ * the valuation at or over the bar, Actions.ts:623); unread, none. */
 export function corpBribe(world, target) {
   let corpState = lobeState(world, "corp");
   if (!corpState) {
