@@ -257,13 +257,14 @@ function installNeed(step, world, items = [], timeBar = timeNeed(step, world)) {
   return Math.max(INSTALL_FLOOR, Math.round(eased * 100) / 100);
 }
 
-/** The gate a batch completes: The Red Pill in it, a maze aug (only a walked lab queues one; the next lab opens on it
- * installed, GAME labyrinth.ts), or installed + the batch's new names reach the Daedalus count (the maze route has no count: it never goes to Daedalus). */
+/** The gate a batch completes: The Red Pill in it, a maze aug on the maze route (only a walked lab queues one; the next lab
+ * opens on it installed, GAME labyrinth.ts; other routes take it with the next install), or installed + the batch's new names
+ * reach the Daedalus count (the maze route has no count: it never goes to Daedalus). */
 function batchGate(items, world, step = {}) {
   if (items.some((item) => item.name === AUGS.RED_PILL)) {
     return "pill";
   }
-  if (items.some((item) => LAB_AUGS.includes(item.name) && !installedNames(world).includes(item.name))) {
+  if (step.route === "maze" && items.some((item) => LAB_AUGS.includes(item.name) && !installedNames(world).includes(item.name))) {
     return "maze";
   }
   const count = installedCount(world);

@@ -685,15 +685,20 @@ function infilMults(world) {
   return { InfiltrationMoney: nodeMultTable.InfiltrationMoney, InfiltrationRep: nodeMultTable.InfiltrationRep };
 }
 
-/** dnet's maze ask on the maze route: the lab whose reward is the next maze aug (plan/dnet/data.js, the game's table). */
+/** dnet's maze ask: the lab whose reward is the next maze aug (plan/dnet/data.js, the game's table). The maze route's MAZE
+ * step always asks. Any other step asks only while charisma already meets the lab's gate and the reward is not queued. */
 function mazeAsk(step, world) {
-  if (step.route !== "maze" || step.name !== "MAZE") {
-    return [];
-  }
   const installed = valueOrIfFalsy(world.augs.installed, []);
   const lab = currentLabName(installed, world.node.bitNodeNumber, true);
   const aug = labAugReward(installed, world.node.bitNodeNumber, true);
   const queued = valueOrIfFalsy(world.augs.queued, []).includes(aug);
+  const charisma = finiteNumberOr(valueOrIfFalsy(world.player.skills, {}).charisma);
+  const onMazeStep = step.route === "maze" && step.name === "MAZE";
+  if (!onMazeStep) {
+    if (queued || charisma < LAB_TABLE[lab].charismaNeeded) {
+      return [];
+    }
+  }
   const ask = {
     kind: "maze",
     id: "maze",
