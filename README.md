@@ -31,6 +31,20 @@ Version 1.1.0. Made for Bitburner v3.0.2; other game versions may not work.
 That is all. Use `--gated` instead of `--full-auto` if you want the brain to wait for you before it breaks a
 BitNode.
 
+## Update or reinstall
+
+`run pull.js` again gets the newest files; a running brain restarts on them. If an update leaves the game in a bad
+state (for example after a game version change), start clean:
+
+```
+run clean.js
+run pull.js
+run os-brain.js --full-auto
+```
+
+`clean.js` stops every script and deletes the Overmind files and saved state on `home` and every server it can
+reach. It keeps `pull.js`, `clean.js` and your own files.
+
 ## How it is built
 
 There is one decider and many workers.

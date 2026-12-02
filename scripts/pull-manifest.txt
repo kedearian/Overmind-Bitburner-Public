@@ -12,6 +12,7 @@ brain/sequence.js
 brain/steps.js
 brain/view.js
 brain/world.js
+clean.js
 core/fmt.js
 core/formulas.js
 core/helpers.js
