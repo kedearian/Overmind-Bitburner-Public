@@ -55,8 +55,11 @@ export const DEFAULTS = {
   round_min_offer: [50e9, 200e9, 200e9, 500e9],
   accept_on_ready: [1],
   // dividends: the pricer sets the base rate (payout vs growth over the hours left), capped at
-  // dividend_max (10%); the ladder is the fallback (orders.js dividendFor)
+  // dividend_max (10%); the ladder is the fallback (orders.js dividendFor). From rich_profit_per_s
+  // of profit the corp pays rich_dividend and keeps the rest to grow.
   dividend_max: 0.1,
+  rich_profit_per_s: 1e15,
+  rich_dividend: 0.9,
   dividend_ladder: [[1.5, 0.001], [1.25, 0.005], [0, 0.01]],
   dividend_rate: 0.01,
   // the tribute pair is bought from funds once they hold this many times its price left, on a node with the

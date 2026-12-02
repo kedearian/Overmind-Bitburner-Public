@@ -444,8 +444,8 @@ export function overviewButton(doc, label) {
   return null;
 }
 
-/** BladeburnerCinematic.tsx: BN6/BN7's story page ends on this button and hides the sidebar till pressed. */
-export const CINEMATIC_LABEL = "Continue ...";
+/** BladeburnerCinematic.tsx (CinematicText.tsx button): BN6/BN7's story page ends on this button and hides the sidebar till pressed. */
+export const CINEMATIC_LABEL = "Continue...";
 
 /** The sidebar is drawn (SidebarRoot.tsx: the game's one Drawer): a page every verb can leave from. */
 export function sidebarShown(doc) {

@@ -159,7 +159,7 @@ function commandText(command) {
 /**
  * Type `command` from a page timer that outlives the script. opts: delayMs, deadlineMs,
  * everyMs (>= 100, default 1000), portal (BitNode n: walk the BitVerse first),
- * clearScreen (close up to 5 modals, press "Continue ...", open the Terminal). One schedule
+ * clearScreen (close up to 5 modals, press "Continue...", open the Terminal). One schedule
  * per page: a second call returns null, except the same portal errand (deadline pushed out).
  * An emptied input means the line ran; three Enters that take nothing end the errand.
  */

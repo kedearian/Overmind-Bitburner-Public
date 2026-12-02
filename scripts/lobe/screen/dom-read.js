@@ -321,9 +321,18 @@ function neuroFluxLevel(text) {
   return Number(found[1]);
 }
 
+/** A queue row's aug name: "The Thr3ad of Ariadne" shows only its last level, as a roman numeral after the name. */
+function queueRowName(text) {
+  const found = text.match(/^(The Thr3ad of Ariadne) [IVXLCDM]+$/);
+  if (!found) {
+    return text;
+  }
+  return found[1];
+}
+
 /**
  * The queue as the Augmentations page lists it (PurchasedAugmentations.tsx: ListItemText
- * primaries; NeuroFlux shows only its last level): names, [] for "No Augmentations have
+ * primaries; NeuroFlux and The Thread show only their last level): names, [] for "No Augmentations have
  * been purchased yet", null when the page is not drawn.
  */
 export function readAugQueue(doc) {
@@ -347,7 +356,7 @@ export function readAugQueue(doc) {
     return items.flatMap((item) => {
       const level = neuroFluxLevel(item);
       if (level === null) {
-        return [item];
+        return [queueRowName(item)];
       }
       const queuedLevels = Math.max(1, level - installedLevel);
       return Array(queuedLevels).fill("NeuroFlux Governor");

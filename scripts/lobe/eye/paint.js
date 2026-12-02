@@ -761,7 +761,7 @@ export function buildEyeElement(frame, buttons, ui, hooks, font) {
   function buttonWithGap(button, i) {
     let gap = null;
     if (i > 0 && !actsNow(button) && actsNow(buttons[i - 1])) {
-      gap = makeElement("span", { key: "gap", className: "os-eye-btn-gap" });
+      gap = makeElement("span", { key: `gap:${button.key}`, className: "os-eye-btn-gap" });
     }
     let className = "os-eye-btn";
     if (button.arm) {

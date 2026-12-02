@@ -178,7 +178,7 @@ function roundCapsOf(cfg) {
 }
 
 /**
- * The rate the company pays on its own: 0 while the build runs; else the ladder's first band (the 0.1% floor), and the priced
+ * The rate the company pays on its own: 0 while the build runs; rich_dividend from rich_profit_per_s of profit; else the ladder's first band (the 0.1% floor), and the priced
  * rate or the growth ladder only while the brain says cash binds. ctx:
  * {hoursLeft, softcap, cash (the brain's want, brain/orders.js: false keeps the floor, true prices a ramp too), current (the last base rate, held
  * unless the price beats it past its margin, payout.js)}. On a node with a heavy cut the pair owned prices the rate too:
@@ -191,6 +191,10 @@ export function dividendFor(rep, cfg, ctx = {}) {
   }
   if (rep.built !== true) {
     return 0;
+  }
+  // a rich corp pays most of its profit to us and grows on the rest
+  if (isNumber(rep.profitPerS) && isNumber(cfg.rich_profit_per_s) && rep.profitPerS >= cfg.rich_profit_per_s) {
+    return cfg.rich_dividend;
   }
   if (ctx.cash === false && !(rep.tributeFree === true && tributeFromSoftcap(ctx.softcap) >= HEAVY_CUT)) {
     return dividendRateFor(null, cfg.dividend_ladder, cfg.dividend_rate);
